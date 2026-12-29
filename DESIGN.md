@@ -1,6 +1,6 @@
 # Tokens per $5
 
-The tracker compares 48 subscriptions from 20 providers for DeepSeek V4.1 Flash 1214. The home page starts with the model, the full-use assumption and the most recent check date. Each plan has its own date and source in [data.json](data.json).
+The tracker compares 51 subscriptions from 21 providers for DeepSeek V4.1 Flash 1214. The home page starts with the model, the full-use assumption and the most recent check date. Each plan has its own date and source in [data.json](data.json).
 
 ## Layout and visual identity
 
@@ -18,11 +18,13 @@ Openscale Unlimited ranks first by token allowance. It has a full bar and two �
 
 The $10 option doubles estimates before rounding in the chart, tooltips, table, methodology and provider pages. The scale doubles with the values, so bar widths and sort order stay the same. Prices, limits and original notes keep their published units. The current tab remembers the selection in `sessionStorage`.
 
+Quick filter chips above the chart — `ZDR`, `Flat 24/7`, `≤$10/mo` and `Available now` — narrow only the chart, with AND logic when several are active: every active predicate must match. `ZDR` matches providers claiming zero data retention by default including upstream (`zdrProviders` in [app.js](app.js)); BujuanTools is not in that set because its zero prompt logging claim covers only its gateway, with an unnamed upstream. `Flat 24/7` matches plans whose worst- and best-case estimates agree and are non-zero. `≤$10/mo` matches `0 < pricePerMonth ≤ 10`. `Available now` matches plans with an estimate that are not provisional, are not the paused RouterPlus Pass or Pass Plus, and whose notes do not mention a waitlist or paused signups. While any filter is active a live count reads “Showing X of Y plans” (`role="status"`) beside a Reset button; the empty state offers Clear filters. Reset (or Clear filters) clears all chips, redraws and returns focus to the first chip. Each chip is a toggle button with `aria-pressed`. The axis rescales to the filtered plans’ highest best-case estimate, falling back to the full set when the filtered set has no finite estimate. Filter state is saved with the rest of the home state on `pagehide` and on navigating away, and restored on return (unknown keys ignored). Filters do not affect the Plan details table or the CSV export, which always include every plan.
+
 ## Provider colors and logos
 
-The provider map in [shared.js](shared.js) pairs each provider with its logo slug and researched `chartColorHex`. RouterPlus uses a darker blue to separate it from Ozore. Mistral Vibe uses the deep red stop from Mistral’s gradient to distinguish it from OpenKodo’s orange. OpenCode and Ollama use different grays to separate them from Vercel. Token Harbor, DeepRelay and OpenDesign use darker versions for contrast on white. Each bar has a one-pixel inner edge made by mixing the provider color with 24% black.
+The provider map in [shared.js](shared.js) pairs each provider with its logo slug and researched `chartColorHex`. RouterPlus uses a darker blue to separate it from Ozore. Mistral Vibe uses the deep red stop from Mistral’s gradient to distinguish it from OpenKodo’s orange. OpenCode and Ollama use different grays to separate them from Vercel. Token Harbor, DeepRelay and OpenDesign use darker versions for contrast on white. BujuanTools uses teal `#0D9488`, distinct from 100millionseek’s `#10B981`. Each bar has a one-pixel inner edge made by mixing the provider color with 24% black.
 
-The chart and table show 24–30px icons beside each plan. Fifteen come from the supplied 512px PNGs. The [Mistral tile](logos/mistralvibe.png) uses the pixel emblem from its wordmark. UnoRouter, Openscale, xKiro and OMP Pass use their official icons rasterized to 512px. Logos have empty alt text because the names appear alongside them. If an icon fails to load, the provider’s initials take its place.
+The chart and table show 24–30px icons beside each plan. Fifteen come from the supplied 512px PNGs. The [Mistral tile](logos/mistralvibe.png) uses the pixel emblem from its wordmark. UnoRouter, Openscale, xKiro and OMP Pass use their official icons rasterized to 512px. BujuanTools uses a generated `BT` monogram tile ([logos/bujuantools.png](logos/bujuantools.png): crisp white bold sans-serif `BT` on `#0D9488`, 512×512 with rounded corners matching the other tiles) because `bujuantools.com/logo.svg` is a leftover placeholder “S”. Logos have empty alt text because the names appear alongside them. If an icon fails to load, the provider’s initials take its place.
 
 ## Opening a plan
 
@@ -46,13 +48,13 @@ The Plan details table starts closed with search and its match count visible. Ty
 
 How we calculate this opens the methodology and focuses its summary. The text explains full use, disputed estimates and the two provisional OpenDesign Ultra tiers. The return link leads back to the rankings.
 
-Download CSV sits beside the export note in the footer on every page. It always includes all 48 plans, original model lists and per-$5 estimates. Unavailable estimates export as zero and uncapped estimates as Unlimited. Speed columns are `tpsOfficial`, `tpsLive` and `tpsReported`.
+Download CSV sits beside the export note in the footer on every page. It always includes all 51 plans, original model lists and per-$5 estimates. Unavailable estimates export as zero and uncapped estimates as Unlimited. Speed columns are `tpsOfficial`, `tpsLive` and `tpsReported`.
 
 ## Responsive layout and access
 
 At 920px and below, each bar spans the row beneath the plan name and price. Both estimates have their own labels, and Details stays beside them. Chart text stays at least 14px at default zoom. At 1120px and below, the table groups labeled fields by plan. At 740px and below those fields stack.
 
-At 800px and below, Menu opens a vertical list of links that floats over the page just below the header. Escape returns focus to Menu. Selecting a link, clicking outside or moving focus away closes the list.
+At 800px and below, Menu opens a vertical list of links that floats over the page just below the header. Escape returns focus to Menu. Selecting a link, clicking outside or moving focus away closes the list. Filter chips and the reset buttons get a 44px minimum height at 800px and below, and at 480px and below the four chips sit two per row with the count/reset summary full-width beneath them.
 
 Use the arrow keys to switch units. Enter follows a plan link. Enter or Space toggles details. Escape closes the panel from its button or a link inside it and returns focus to the button. Reduced motion disables transitions and chart reordering animations.
 

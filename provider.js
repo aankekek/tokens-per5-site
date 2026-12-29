@@ -34,7 +34,8 @@
     ["UnoRouter", ["unorouter", "#9333EA"]],
     ["Openscale", ["openscale", "#C026D3"]],
     ["xKiro", ["xkiro", "#0E7490"]],
-    ["OMP Pass", ["omppass", "#9A3412"]]
+    ["OMP Pass", ["omppass", "#9A3412"]],
+    ["BujuanTools", ["bujuantools", "#0D9488"]]
   ]);
 
   let pvLocalMultiplier = 1;
@@ -126,6 +127,7 @@
   // Factual provider-wide intros supported by data.json notes.
   const PROVIDER_INTROS = {
     "100millionseek": "Headline prices require crypto (USDC or USDT); card and PayPal cost more. Unused daily tokens expire at 00:00 UTC.",
+    "BujuanTools": "Monthly plans meter 31-day credit allowances (no rollover) at flat 24/7 rates ($0.14 input / $0.56 output / $0.003 cached input per 1M), with gateway-only zero prompt logging and an unnamed upstream DeepSeek provider. A separate limited 20-seat one-time Launch Pass 5× ($5 for $25 of 30-day credit, $3.75 per 5-hour rolling cap, ~2.21B tokens/$5 at 97% cache hit rate) is excluded from the recurring subscription chart.",
     "Command Code": "Zero data retention (ZDR) is opt-in, and whether DeepSeek 1214 is included or costs extra is not stated.",
     "DeepRelay": "DeepRelay splits monthly and weekly allowances into separate input and output buckets, and cached input tokens count in full.",
     "Experiential": "DeepSeek is included inside a 700-credit daily allowance that resets at 00:00 UTC with no rollover.",

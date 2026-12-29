@@ -1984,5 +1984,65 @@
     "source": "https://pass.omp.sh/#plan-t3",
     "lastChecked": "2026-12-29",
     "notes": "Requires 3-month prepaid billing for headline rate; shared pool across all models; generic V4.1 Flash alias, 1214 not stated; data used for training unless you opt out"
+  },
+  {
+    "name": "BujuanTools Starter",
+    "provider": "BujuanTools",
+    "pricePerMonth": 4.99,
+    "tokensPer5Worst": 886000000,
+    "tokensPer5Best": 886000000,
+    "weeklyCap": "$10/31 days credit allowance (2× value), no rollover; no 5-hour window throttling",
+    "tpsOfficial": "133.5 tokens/s · 1.19s time to first token (TTFT; homepage marketing, self-measured)",
+    "tpsLive": "",
+    "tpsReported": "",
+    "models": [
+      "DeepSeek V4.1 Flash 1214",
+      "DeepSeek V4.1 Flash",
+      "deepseek-chat"
+    ],
+    "yearlyDiscount": "None",
+    "source": "https://bujuantools.com/pricing",
+    "lastChecked": "2026-12-29",
+    "notes": "Gateway-only zero prompt logging claimed — upstream DeepSeek provider unnamed, upstream zero data retention (ZDR) and quantization not stated; 24/7 flat rates ($0.14 input / $0.56 output / $0.003 cached input per 1M, no peak surcharge); no published requests/min, concurrency, or context window limits; no legal entity or address in Terms/Privacy; card, Apple Pay, or Google Pay monthly billing (Waffo-only live config Dec 29)"
+  },
+  {
+    "name": "BujuanTools Pro",
+    "provider": "BujuanTools",
+    "pricePerMonth": 9.99,
+    "tokensPer5Worst": 974000000,
+    "tokensPer5Best": 974000000,
+    "weeklyCap": "$22/31 days credit allowance (2.2× value), no rollover; no 5-hour cap",
+    "tpsOfficial": "133.5 tokens/s · 1.19s time to first token (TTFT; homepage marketing, self-measured)",
+    "tpsLive": "",
+    "tpsReported": "",
+    "models": [
+      "DeepSeek V4.1 Flash 1214",
+      "DeepSeek V4.1 Flash",
+      "deepseek-chat"
+    ],
+    "yearlyDiscount": "None",
+    "source": "https://bujuantools.com/pricing",
+    "lastChecked": "2026-12-29",
+    "notes": "Gateway-only zero prompt logging claimed — upstream DeepSeek provider unnamed, upstream zero data retention (ZDR) and quantization not stated; 24/7 flat rates ($0.14 input / $0.56 output / $0.003 cached input per 1M, no peak surcharge); no published requests/min, concurrency, or context window limits; no legal entity or address in Terms/Privacy; card, Apple Pay, or Google Pay monthly billing (Waffo-only live config Dec 29)"
+  },
+  {
+    "name": "BujuanTools Max",
+    "provider": "BujuanTools",
+    "pricePerMonth": 29.99,
+    "tokensPer5Worst": 1106000000,
+    "tokensPer5Best": 1106000000,
+    "weeklyCap": "$75/31 days credit allowance (2.5× value), no rollover; no 5-hour cap",
+    "tpsOfficial": "133.5 tokens/s · 1.19s time to first token (TTFT; homepage marketing, self-measured)",
+    "tpsLive": "",
+    "tpsReported": "",
+    "models": [
+      "DeepSeek V4.1 Flash 1214",
+      "DeepSeek V4.1 Flash",
+      "deepseek-chat"
+    ],
+    "yearlyDiscount": "None",
+    "source": "https://bujuantools.com/pricing",
+    "lastChecked": "2026-12-29",
+    "notes": "Gateway-only zero prompt logging claimed — upstream DeepSeek provider unnamed, upstream zero data retention (ZDR) and quantization not stated; 24/7 flat rates ($0.14 input / $0.56 output / $0.003 cached input per 1M, no peak surcharge); no published requests/min, numeric concurrency ('highest concurrency' only), or context window limits; no legal entity or address in Terms/Privacy; card, Apple Pay, or Google Pay monthly billing (Waffo-only live config Dec 29)"
   }
 ]

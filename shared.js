@@ -29,7 +29,8 @@ const brands = new Map([
   ["UnoRouter", ["unorouter", "#9333EA"]],
   ["Openscale", ["openscale", "#C026D3"]],
   ["xKiro", ["xkiro", "#0E7490"]],
-  ["OMP Pass", ["omppass", "#9A3412"]]
+  ["OMP Pass", ["omppass", "#9A3412"]],
+  ["BujuanTools", ["bujuantools", "#0D9488"]]
 ]);
 
 // Key by provider name. Values contain operator (city, country), ISO alpha-2 code
@@ -54,7 +55,8 @@ const providerLocations = new Map([
     ['UnoRouter', { operator: "China / US (DeepSeek 1214 provider groups)" }],
     ['Openscale', { operator: "Not stated" }],
     ['xKiro', { operator: "Not stated" }],
-    ['OMP Pass', { operator: "Not stated" }]
+    ['OMP Pass', { operator: "Not stated" }],
+    ['BujuanTools', { operator: "Not stated" }]
   ]);
 
 function hostLocation(provider) {

@@ -106,7 +106,7 @@
         <details class="directory" id="providers">
           <summary id="providers-summary">
             <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-            <span><span class="browse">Browse </span><span id="providers-label">20 providers</span></span>
+            <span><span class="browse">Browse </span><span id="providers-label">21 providers</span></span>
             <svg class="icon" aria-hidden="true"><use href="#chevron"/></svg>
           </summary>
           <div class="directory-body">
@@ -114,6 +114,16 @@
           </div>
         </details>
         <a href="#methodology" class="how-link" id="how-link"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></svg><span class="how-long">How we calculate this</span><span class="how-short">How it works</span></a>
+      </div>
+      <div class="chart-filters" id="chart-filters" role="group" aria-label="Filter chart plans">
+        <button type="button" class="filter-chip" data-filter="zdr" aria-pressed="false" title="The provider says zero data retention applies by default, including at upstream providers.">ZDR</button>
+        <button type="button" class="filter-chip" data-filter="flat" aria-pressed="false">Flat 24/7</button>
+        <button type="button" class="filter-chip" data-filter="under10" aria-pressed="false">≤$10/mo</button>
+        <button type="button" class="filter-chip" data-filter="available" aria-pressed="false">Available now</button>
+        <div class="filter-summary">
+          <span class="filter-count" id="filter-count" role="status" hidden></span>
+          <button type="button" class="filter-reset" id="filter-reset" hidden>Reset</button>
+        </div>
       </div>
       <div class="mobile-key" aria-hidden="true">
         <span class="key"><i class="solid"></i>Worst case</span>
@@ -128,6 +138,7 @@
         <span></span>
       </div>
       <ol id="bars" aria-label="Plans sorted by tokens per five dollars"></ol>
+      <div id="chart-empty" hidden>No plans match those filters. <button type="button" class="filter-reset" id="clear-filters">Clear filters</button></div>
     </section>
 
     <details class="panel method" id="methodology">

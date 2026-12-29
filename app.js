@@ -10,6 +10,22 @@ let lastSortAt = 0;
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isProvisional = plan => plan.provider === "OpenDesign" && /provisional/i.test(plan.notes);
 
+// Providers claiming zero data retention by default, including upstream.
+const zdrProviders = new Set([
+  "RouterPlus", "Vercel", "DeepRelay", "OpenDesign", "OpenCode",
+  "Fireworks Nexus", "OpenKodo", "Ollama", "Synthetic"
+]);
+const chartFilters = {
+  zdr: plan => zdrProviders.has(plan.provider),
+  flat: plan => plan.tokensPer5Best !== 0 && plan.tokensPer5Worst === plan.tokensPer5Best,
+  under10: plan => plan.pricePerMonth > 0 && plan.pricePerMonth <= 10,
+  available: plan => plan.tokensPer5Best !== 0 && !isProvisional(plan)
+    && plan.name !== "RouterPlus Pass" && plan.name !== "RouterPlus Pass Plus"
+    && !/waitlist|signups paused/i.test(plan.notes)
+};
+const activeFilters = new Set();
+const filterChips = document.querySelectorAll("#chart-filters .filter-chip");
+
 function providerSlug(provider) {
   return (brands.get(provider) || [])[0] || "";
 }
@@ -204,10 +220,39 @@ function addChartDetails(item, plan, planId) {
   item.append(button, panel);
 }
 
+function initChartFilters() {
+  for (const chip of filterChips) {
+    chip.addEventListener("click", () => {
+      const key = chip.dataset.filter;
+      if (activeFilters.has(key)) activeFilters.delete(key);
+      else activeFilters.add(key);
+      drawChart();
+    });
+  }
+  function resetFilters() {
+    activeFilters.clear();
+    drawChart();
+    filterChips[0].focus();
+  }
+  $("filter-reset").addEventListener("click", resetFilters);
+  $("clear-filters").addEventListener("click", resetFilters);
+}
+
 function drawChart(animateSort = false) {
+  const filters = [...activeFilters].map(key => chartFilters[key]);
+  const visible = plans.filter(plan => filters.every(matches => matches(plan)));
+  for (const chip of filterChips) {
+    chip.setAttribute("aria-pressed", String(activeFilters.has(chip.dataset.filter)));
+  }
+  $("filter-count").hidden = $("filter-reset").hidden = !filters.length;
+  $("filter-count").textContent = filters.length ? `Showing ${visible.length} of ${plans.length} plans` : "";
+  $("chart-empty").hidden = visible.length > 0;
+
   const key = $("ranking").value;
-  const ranked = sorted(plans, key, key.startsWith("tokens"));
-  const step = Math.max(...plans.map(p => p.tokensPer5Best)) / 4;
+  const ranked = sorted(visible, key, key.startsWith("tokens"));
+  const finite = visible.filter(p => p.tokensPer5Best > 0);
+  const scalePlans = finite.length ? finite : plans.filter(p => p.tokensPer5Best > 0);
+  const step = Math.max(1, ...scalePlans.map(p => p.tokensPer5Best)) / 4;
   const magnitude = 10 ** Math.floor(Math.log10(step || 1));
   const tick = [1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(n => n * magnitude >= step);
   const max = 4 * tick * magnitude;
@@ -516,6 +561,7 @@ function saveHomeState() {
       home: {
         search: $("search").value,
         ranking: $("ranking").value,
+        filters: [...activeFilters],
         tableSort: { ...tableSort },
         providersOpen: $("providers").open,
         openProvider,
@@ -533,6 +579,7 @@ function restoreHomeState() {
   const state = history.state?.home;
   if (!state) return false;
   $("ranking").value = state.ranking || "tokensPer5Worst";
+  for (const key of state.filters || []) if (Object.hasOwn(chartFilters, key)) activeFilters.add(key);
   if (state.tableSort && state.tableSort.key !== "models") {
     tableSort.key = state.tableSort.key || "tokensPer5Worst";
     tableSort.descending = Boolean(state.tableSort.descending);
@@ -584,6 +631,7 @@ async function init() {
         $("providers-summary").focus();
       }
     });
+    initChartFilters();
     $("ranking").addEventListener("change", () => drawChart(true));
     for (const link of document.querySelectorAll('a[href="#methodology"]')) {
       link.addEventListener("click", event => {

@@ -222,6 +222,33 @@ select { appearance: none; width: 100%; min-height: 38px; padding: 0 34px 0 39px
 .how-short { display: none; }
 .method-back { margin-top: 20px; }
 
+/* Chart filters */
+.chart-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0 var(--pad) 16px;
+  font-size: .875rem;
+}
+.filter-chip, .filter-reset { min-height: 36px; font-weight: 600; }
+.filter-chip {
+  padding-inline: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: #3e506c;
+  background: var(--soft);
+}
+.filter-chip:hover { border-color: #8396b7; color: var(--blue); }
+.filter-chip[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: white; }
+.filter-chip[aria-pressed="true"]:hover { background: #153ea3; }
+.filter-summary { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+.filter-summary:has([hidden]) { display: none; }
+.filter-count { color: var(--muted); }
+.filter-reset { color: var(--blue); padding-inline: 4px; }
+.filter-reset:hover { text-decoration: underline; text-underline-offset: 4px; }
+#chart-empty { padding: 28px var(--pad); text-align: center; }
+
 /* Provisional badge */
 .badge-provisional {
   display: inline-block;
@@ -531,7 +558,8 @@ footer a { gap: 6px; white-space: nowrap; font-weight: 500; }
   .intro p { max-width: 37ch; }
   .meta { margin-top: 16px; }
   .toolbar { padding-block: 16px 12px; gap: 12px; flex-wrap: wrap; }
-  .control, .search input, select { min-height: 44px; }
+  .control, .search input, select, .filter-chip, .filter-reset { min-height: 44px; }
+  .filter-chip { padding-inline: 10px; }
   .search input { font-size: 1rem; }
   .explanation { grid-template-columns: 1fr; }
   .art { width: 76vw; left: 41%; }
@@ -599,6 +627,10 @@ footer a { gap: 6px; white-space: nowrap; font-weight: 500; }
   .catch-points { gap: 5px 12px; }
   .catch-points .catch-first { margin-bottom: 3px; }
 }
+@media (max-width: 480px) {
+  .filter-chip { flex: 1 1 calc(50% - 4px); }
+  .filter-summary { width: 100%; justify-content: space-between; }
+}
 @media (max-width: 410px) {
   .brand { font-size: 1rem; }
   .units span { min-width: 43px; padding-inline: 6px; }
@@ -618,7 +650,7 @@ footer a { gap: 6px; white-space: nowrap; font-weight: 500; }
   .best { padding-left: 9px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .chart-toggle, .control, .jumps a { transition: color 130ms, background-color 130ms, border-color 130ms; }
+  .chart-toggle, .control, .jumps a, .filter-chip { transition: color 130ms, background-color 130ms, border-color 130ms; }
   .chart-toggle .icon, .limits-toggle .icon { transition: transform 160ms cubic-bezier(.2,.8,.2,1); }
 }
 @media (max-width: 800px) and (prefers-reduced-motion: no-preference) {
