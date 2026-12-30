@@ -90,7 +90,7 @@
     "yearlyDiscount": "None",
     "source": "https://app.routerplus.com/pass",
     "lastChecked": "2026-12-28",
-    "notes": "Peak rates 24/7, no off-peak; batch/server tools use credit, not Pass; zero data retention (ZDR) on; $10 plan signups paused (waitlist); 10 requests (concurrent) · 120 requests/min; users report 93% to >99% cache hit rate"
+    "notes": "Peak rates 24/7, no off-peak; batch/server tools use credit, not Pass; zero data retention (ZDR) on; FP8/FP4; $10 plan signups paused (waitlist); 10 requests (concurrent) · 120 requests/min; users report 93% to >99% cache hit rate"
   },
   {
     "name": "RouterPlus Pass",
@@ -108,7 +108,7 @@
     "yearlyDiscount": "None",
     "source": "https://app.routerplus.com/pass",
     "lastChecked": "2026-12-28",
-    "notes": "Peak rates 24/7, no off-peak; batch/server tools use credit, not Pass; zero data retention (ZDR) on; $5 plan signups paused (waitlist); 5 requests (concurrent) · 60 requests/min; users report 93% to >99% cache hit rate"
+    "notes": "Peak rates 24/7, no off-peak; batch/server tools use credit, not Pass; zero data retention (ZDR) on; FP8/FP4; $5 plan signups paused (waitlist); 5 requests (concurrent) · 60 requests/min; users report 93% to >99% cache hit rate"
   },
   {
     "name": "Vercel Token Pass",
@@ -794,7 +794,7 @@
     "tokensPer5Best": 2099000000,
     "weeklyCap": "$200/month API-value credits, shared across 34 models; 20% per 5 hours, 50% per week; no rollover",
     "tpsOfficial": "",
-    "tpsLive": "~230 tokens/s (live Go, Dec 28)",
+    "tpsLive": "~230 tokens/s (Dec 28)",
     "tpsReported": "114 tokens/s (user report)",
     "models": [
       "DeepSeek V4.1 Flash 1214",
@@ -819,7 +819,7 @@
     "yearlyDiscount": "10% (12-month term)",
     "source": "https://opencode.ai/console/go#console-go-plan-go-plus",
     "lastChecked": "2026-12-28",
-    "notes": "2× Go allowance at 4× price (half the tokens/$5); 2× weekday peak rates; requires coding-agent session header; zero data retention (ZDR) claimed (0-day retention); user reports 98.6% cache hit rate (7 days) and ~10B tokens/mo"
+    "notes": "2× Go allowance at 4× price (half the tokens/$5); API-value credits, not raw tokens; Fast variant not in chart; 2× weekday peak rates; requires coding-agent session header; zero data retention (ZDR) claimed (0-day retention); user reports 98.6% cache hit rate (7 days) and ~10B tokens/mo"
   },
   {
     "name": "OpenDesign Go Pro",
@@ -985,7 +985,7 @@
     "yearlyDiscount": "60% off 1st year sale ($4,800/year)",
     "source": "https://open-design.ai/pricing/?interval=monthly#tier-title-ultra",
     "lastChecked": "2026-12-28",
-    "notes": "$3,805 is $1,600 shared pool ÷ 0.42×; $400 label is annual-equivalent/month (regular $1,000/month); 100 tasks (concurrent)"
+    "notes": "$3,805 is $1,600 shared pool ÷ 0.42×; $400 label is annual-equivalent/month (regular $1,000/month); hosted credits only — BYOK (bring your own API key) separate; zero data retention (ZDR) claimed; 100 tasks (concurrent)"
   },
   {
     "name": "Token Harbor Frontier",
@@ -1214,7 +1214,7 @@
     "yearlyDiscount": "60% off 1st year sale ($3,600/year)",
     "source": "https://open-design.ai/pricing/?interval=monthly#tier-title-ultra",
     "lastChecked": "2026-12-28",
-    "notes": "PROVISIONAL: monthly usage figure unverified; $300 label is annual-equivalent/month (regular $750/month); 80 tasks (concurrent)"
+    "notes": "PROVISIONAL: monthly usage figure unverified; $300 label is annual-equivalent/month (regular $750/month); hosted credits only — BYOK (bring your own API key) separate; zero data retention (ZDR) claimed; 80 tasks (concurrent)"
   },
   {
     "name": "OpenDesign Go Ultra ($200)",
@@ -1297,7 +1297,7 @@
     "yearlyDiscount": "60% off 1st year sale ($2,400/year)",
     "source": "https://open-design.ai/pricing/?interval=monthly#tier-title-ultra",
     "lastChecked": "2026-12-28",
-    "notes": "PROVISIONAL: monthly usage figure unverified; $200 label is annual-equivalent/month (regular $500/month); 60 tasks (concurrent)"
+    "notes": "PROVISIONAL: monthly usage figure unverified; $200 label is annual-equivalent/month (regular $500/month); hosted credits only — BYOK (bring your own API key) separate; zero data retention (ZDR) claimed; 60 tasks (concurrent)"
   },
   {
     "name": "Ollama Pro",

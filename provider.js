@@ -246,7 +246,7 @@
 
     let allPlans;
     try {
-      const response = await fetch("../data.json");
+      const response = await fetch("../data.json", { cache: "no-store" });
       if (!response.ok) throw new Error(response.statusText || "Fetch failed");
       allPlans = await response.json();
       if (!Array.isArray(allPlans) || !allPlans.length) throw new Error("No plans");
