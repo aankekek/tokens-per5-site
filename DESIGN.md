@@ -12,7 +12,9 @@ The chart and provider tiers use white backgrounds, dark text and tabular figure
 
 ## Reading the chart
 
-The note below the controls explains the token mix. Estimates assume 97% cached input, 2% fresh input and 1% output. These percentages refer to all tokens. Individual cache reports stay in the plan notes. Where rates vary by time of day, peak pricing gives the worst case and off-peak pricing gives the best case.
+The sliders start at 97% cached input, 2% fresh input and 1% output. Each percentage refers to all tokens. Set any two shares in one-point steps. The third takes the remainder. If the two would exceed 100%, the last slider you moved takes priority. Reset mix restores the starting values. The current tab remembers the mix in `sessionStorage` for the chart, table and provider pages. The CSV keeps the original per-$5 figures.
+
+For credit plans, [shared.js](shared.js) multiplies each original estimate by the cost of the starting mix divided by the cost of the selected mix. A uniform price multiplier cancels in this ratio. Peak pricing still gives the worst case and off-peak pricing the best case. UnoRouter uses a snapshot of seller prices. The chart keeps the original token counts for 100millionseek, DeepRelay and NanoGPT, and the disputed Ozore figure because Ozore publishes no cached rate. Check the rates in `mixRates` when adding a provider or updating the baseline.
 
 Plans start in descending order by worst-case estimate. A solid bar reaches the worst case. Stripes extend it to the best case. Both values appear as text. When the estimates agree, the bar is solid. The desktop scale and legend stay in view while scrolling.
 

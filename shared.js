@@ -89,6 +89,58 @@ let plans = [];
 let multiplier = 1;
 const tokenEstimate = n => n === 0 ? "N/A" : n < 0 ? "∞" : tokens(n * multiplier);
 
+const defaultMix = [97, 2, 1];
+// USD per million cached, fresh and output tokens. See research/cache-97-recalculation.md.
+// A uniform multiplier cancels in the ratio. This covers peak (2×), flat peak
+// (including RouterPlus and the assumed Vibe Pro pool), and Token Harbor's promo.
+const listRates = [0.003, 0.15, 0.60];
+const mixRates = new Map([
+  ...["Command Code", "Experiential", "Fireworks Nexus", "Mistral Vibe", "Ollama",
+    "OMP Pass", "OpenCode", "OpenDesign", "OpenKodo", "RouterPlus", "Token Harbor",
+    "Vercel", "xKiro"].map(provider => [provider, listRates]),
+  ["BujuanTools", [0.003, 0.14, 0.56]], // research/bujuantools.json
+  ["Synthetic", [0.003, 0.06, 0.30]],
+  // All native sellers share the same relative rates (research/unorouter-audit.md).
+  ["UnoRouter", [0.006003, 0.09, 0.299997]]
+]);
+
+function estimatesAtMix(plan, mix) {
+  const rates = mixRates.get(plan.provider);
+  // Keep token caps, Ozore's disputed estimate, N/A and unlimited as published.
+  if (!rates || plan.tokensPer5Best <= 0) {
+    return { tokensPer5Worst: plan.tokensPer5Worst, tokensPer5Best: plan.tokensPer5Best };
+  }
+  const blend = shares => rates.reduce((sum, rate, i) => sum + rate * shares[i], 0);
+  const factor = blend(defaultMix) / blend(mix);
+  return {
+    tokensPer5Worst: plan.tokensPer5Worst * factor,
+    tokensPer5Best: plan.tokensPer5Best * factor
+  };
+}
+
+function validMix(mix) {
+  return Array.isArray(mix) && mix.length === 3
+    && mix.every(n => Number.isInteger(n) && n >= 0 && n <= 100)
+    && mix[0] + mix[1] + mix[2] === 100;
+}
+
+function readStoredMix(fallback = defaultMix) {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem("tokens-mix"));
+    if (validMix(saved)) return saved;
+  } catch {
+    // Missing or restricted session storage.
+  }
+  return fallback;
+}
+
+function updateMethodEstimates() {
+  for (const field of document.querySelectorAll("[data-estimate]")) {
+    const plan = plans.find(p => p.name === field.dataset.estimate);
+    if (plan) field.textContent = tokenEstimate(plan.tokensPer5Worst);
+  }
+}
+
 function applyUnit(amount) {
   const unit = amount === 10 ? 10 : 5;
   multiplier = unit / 5;
@@ -103,10 +155,7 @@ function applyUnit(amount) {
   const chartHeading = $("chart-heading");
   if (chartHeading) chartHeading.textContent = title;
   for (const label of document.querySelectorAll(".unit-price")) label.textContent = price(unit);
-  for (const field of document.querySelectorAll("[data-estimate]")) {
-    const plan = plans.find(p => p.name === field.dataset.estimate);
-    if (plan) field.textContent = tokenEstimate(plan.tokensPer5Worst);
-  }
+  updateMethodEstimates();
   for (const field of document.querySelectorAll("[data-per5]")) {
     field.textContent = tokenEstimate(Number(field.dataset.per5));
   }
@@ -316,12 +365,12 @@ function setupNavigation() {
 
 setupNavigation();
 
-function downloadCSV() {
-  if (!plans.length) return;
-  const keys = Object.keys(plans[0]);
+function downloadCSV(source = plans) {
+  if (!source.length) return;
+  const keys = Object.keys(source[0]);
   const quote = value => '"' + String(value).replaceAll('"', '""') + '"';
   const cell = (plan, key) => (key.startsWith("tokensPer5") && plan[key] < 0 ? "Unlimited" : plan[key]);
-  const lines = [keys, ...plans.map(plan => keys.map(key => cell(plan, key)))];
+  const lines = [keys, ...source.map(plan => keys.map(key => cell(plan, key)))];
   const file = new Blob([lines.map(line => line.map(quote).join(",")).join("\r\n")],
     { type: "text/csv;charset=utf-8" });
   const link = document.createElement("a");

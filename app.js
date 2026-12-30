@@ -6,6 +6,8 @@ const tableSort = { key: "tokensPer5Worst", descending: true };
 let openProvider = null;
 let plansOpen = false;
 let lastSortAt = 0;
+let originalPlans = [];
+let tokenMix = defaultMix;
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isProvisional = plan => plan.provider === "OpenDesign" && /provisional/i.test(plan.notes);
@@ -238,6 +240,111 @@ function initChartFilters() {
   $("clear-filters").addEventListener("click", resetFilters);
 }
 
+function saveMix() {
+  try {
+    sessionStorage.setItem("tokens-mix", JSON.stringify(tokenMix));
+  } catch {
+    // History can still restore the mix if storage is restricted.
+  }
+}
+
+function initTokenMix() {
+  const inputs = [...document.querySelectorAll(".token-mix input")];
+  const shares = [$("cached-share"), $("fresh-share"), $("output-share")];
+  let editing, keep, heldValue;
+
+  function applyMix(mix) {
+    tokenMix = mix;
+    inputs.forEach((input, i) => {
+      const label = mix[i] + "%";
+      input.value = mix[i];
+      input.setAttribute("aria-valuetext", label);
+      input.nextElementSibling.textContent = shares[i].textContent = label;
+    });
+    // Keep object identities for open details, always scale from the original CSV values.
+    plans.forEach((plan, i) => Object.assign(plan, estimatesAtMix(originalPlans[i], mix)));
+    updateMethodEstimates();
+  }
+
+  function changeMix(mix, animate) {
+    applyMix(mix);
+    saveMix();
+    drawChart(animate);
+    drawTable(true);
+  }
+
+  inputs.forEach((input, i) => {
+    input.addEventListener("input", () => {
+      // Hold the previously edited share as far as the new total allows.
+      // Keep its starting value so reversing a drag restores the original split.
+      if (editing !== i) {
+        keep = editing ?? (i === 2 ? 1 : 2);
+        heldValue = tokenMix[keep];
+        editing = i;
+      }
+      const mix = [...tokenMix];
+      mix[i] = input.valueAsNumber;
+      mix[keep] = Math.min(heldValue, 100 - mix[i]);
+      mix[3 - i - keep] = 100 - mix[i] - mix[keep];
+      changeMix(mix, input.matches(":active"));
+    });
+  });
+  $("mix-reset").addEventListener("click", event => {
+    editing = undefined;
+    changeMix(defaultMix, event.detail > 0);
+  });
+  // Reload can retain an older history entry even after the last slider change.
+  const saved = history.state?.home?.mix;
+  applyMix(readStoredMix(validMix(saved) ? saved : defaultMix));
+  window.addEventListener("pageshow", event => {
+    if (!event.persisted) return;
+    editing = undefined;
+    applyMix(readStoredMix(tokenMix)); // The unit handler redraws next.
+  });
+}
+
+// Reuse the labels, logos and disclosure panels while the sliders move.
+const chartRows = new Map();
+const wholeTokens = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+
+function createChartRow(plan) {
+  const item = element("li");
+  const link = element("a", "chart-grid");
+  const planId = "plan-" + plans.indexOf(plan);
+  const slug = providerSlug(plan.provider);
+  link.dataset.planId = planId;
+  link.href = slug ? `${slug}/#${planFragment(plan)}` : "#" + planId;
+  const color = providerColor(plan.provider);
+  if (color) link.style.setProperty("--provider", color);
+
+  const label = planLabel(plan, "");
+  if (isProvisional(plan)) {
+    label.lastElementChild.append(" ", element("span", "badge-provisional", "Provisional"));
+  }
+
+  const position = element("span", "rank", "—");
+  if (!plan.tokensPer5Best) position.setAttribute("aria-hidden", "true");
+  const monthly = element("span", "monthly", price(plan.pricePerMonth));
+  monthly.append(element("span", "unit", "/mo"));
+  const track = element("span", "track");
+  track.setAttribute("aria-hidden", "true");
+  const range = element("span", "range extension");
+  const solid = element("span", "solid");
+  range.append(solid);
+  track.append(range);
+
+  const worst = element("span", "worst", "—");
+  const best = element("span", "best", "—");
+  worst.prepend(element("span", "sr", "Worst case "));
+  best.prepend(element("span", "sr", "Best case "));
+
+  const dest = element("span", "sr", ` Open ${plan.provider} page for ${plan.name}`);
+  link.append(position, label, monthly, track, worst, best, dest);
+  item.append(link);
+  addChartDetails(item, plan, planId);
+  return { item, link, position, range, solid, worst, best };
+}
+
 function drawChart(animateSort = false) {
   const filters = [...activeFilters].map(key => chartFilters[key]);
   const visible = plans.filter(plan => filters.every(matches => matches(plan)));
@@ -271,55 +378,29 @@ function drawChart(animateSort = false) {
     }
   }
 
-  $("bars").replaceChildren();
   let rank = 0;
-  for (const plan of ranked) {
-    const item = element("li");
-    const link = element("a", "chart-grid");
-    const planId = "plan-" + plans.indexOf(plan);
-    const slug = providerSlug(plan.provider);
-    link.dataset.planId = planId;
-    link.href = slug ? `${slug}/#${planFragment(plan)}` : "#" + planId;
-    const color = providerColor(plan.provider);
-    if (color) link.style.setProperty("--provider", color);
-
+  const items = ranked.map(plan => {
+    if (!chartRows.has(plan)) chartRows.set(plan, createChartRow(plan));
+    const { item, link, position, range, solid, worst, best } = chartRows.get(plan);
     const hasEstimate = plan.tokensPer5Best !== 0;
     const isUnlimited = plan.tokensPer5Best < 0;
     const unitLabel = price(5 * multiplier);
     link.title = isUnlimited
       ? `Unlimited tokens per ${unitLabel}. Open ${plan.name} on ${plan.provider}.`
       : hasEstimate
-        ? `Worst case ${(plan.tokensPer5Worst * multiplier).toLocaleString("en-US")}, best case ${(plan.tokensPer5Best * multiplier).toLocaleString("en-US")} tokens per ${unitLabel}. Open ${plan.name} on ${plan.provider}.`
+        ? `Worst case ${wholeTokens.format(plan.tokensPer5Worst * multiplier)}, best case ${wholeTokens.format(plan.tokensPer5Best * multiplier)} tokens per ${unitLabel}. Open ${plan.name} on ${plan.provider}.`
         : `No estimate available. Open ${plan.name} on ${plan.provider}.`;
 
-    const label = planLabel(plan, "");
-    if (isProvisional(plan)) {
-      label.lastElementChild.append(" ", element("span", "badge-provisional", "Provisional"));
-    }
-
-    const position = element("span", "rank", hasEstimate ? String(++rank).padStart(2, "0") : "—");
-    if (!hasEstimate) position.setAttribute("aria-hidden", "true");
-    const monthly = element("span", "monthly", price(plan.pricePerMonth));
-    monthly.append(element("span", "unit", "/mo"));
-    const track = element("span", "track");
-    track.setAttribute("aria-hidden", "true");
-    const range = element("span", "range extension");
-    const solid = element("span", "solid");
     range.style.width = isUnlimited ? "100%" : (plan.tokensPer5Best / max * 100) + "%";
     solid.style.width = (plan.tokensPer5Worst / (plan.tokensPer5Best || 1) * 100) + "%";
-    range.append(solid);
-    track.append(range);
-
-    const worst = element("span", "worst", tokenEstimate(plan.tokensPer5Worst));
-    const best = element("span", "best", tokenEstimate(plan.tokensPer5Best));
-    worst.prepend(element("span", "sr", "Worst case "));
-    best.prepend(element("span", "sr", "Best case "));
-
-    const dest = element("span", "sr", ` Open ${plan.provider} page for ${plan.name}`);
-    link.append(position, label, monthly, track, worst, best, dest);
-    item.append(link);
-    addChartDetails(item, plan, planId);
-    $("bars").append(item);
+    position.textContent = hasEstimate ? String(++rank).padStart(2, "0") : "—";
+    worst.lastChild.data = tokenEstimate(plan.tokensPer5Worst);
+    best.lastChild.data = tokenEstimate(plan.tokensPer5Best);
+    return item;
+  });
+  const bars = $("bars");
+  if (bars.childElementCount !== items.length || items.some((item, i) => bars.children[i] !== item)) {
+    bars.replaceChildren(...items);
   }
 
   if (shouldAnimate && prevTop.size) {
@@ -422,8 +503,21 @@ function setExpanded(info, button, plan, expanded) {
   }
 }
 
-function drawTable() {
+function drawTable(mixChanged = false) {
   const query = $("search").value.trim().toLowerCase();
+  // A search can match a formatted token value, so run the full search when active.
+  if (mixChanged && !query && $("rows").childElementCount === plans.length * 2) {
+    const rows = $("rows");
+    const ordered = sorted(plans, tableSort.key, tableSort.descending);
+    const pairs = ordered.flatMap(plan => {
+      const row = $("plan-" + plans.indexOf(plan));
+      row.querySelector(".tokensPer5Worst").textContent = tokenEstimate(plan.tokensPer5Worst);
+      row.querySelector(".tokensPer5Best").textContent = tokenEstimate(plan.tokensPer5Best);
+      return [row, row.nextElementSibling];
+    });
+    if (pairs.some((row, i) => rows.children[i] !== row)) rows.replaceChildren(...pairs);
+    return;
+  }
   const matches = values => values.join(" ").toLowerCase().includes(query);
   const inDetails = new Set();
   const visible = plans.filter(plan => {
@@ -556,11 +650,13 @@ function handleHash(hash) {
 }
 
 function saveHomeState() {
+  saveMix();
   try {
     history.replaceState({
       home: {
         search: $("search").value,
         ranking: $("ranking").value,
+        mix: tokenMix,
         filters: [...activeFilters],
         tableSort: { ...tableSort },
         providersOpen: $("providers").open,
@@ -589,7 +685,6 @@ function restoreHomeState() {
     $("providers").open = true;
     if (state.openProvider) openProviderGroup(state.openProvider);
   }
-  for (const index of state.chartOpen || []) if (plans[index]) chartOpen.add(plans[index]);
   setPlansOpen(Boolean(state.plansOpen || $("search").value.trim()));
   drawChart();
   drawTable();
@@ -617,8 +712,10 @@ async function init() {
   try {
     const response = await fetch("data.json", { cache: "no-store" });
     if (!response.ok) throw new Error(response.statusText);
-    plans = await response.json();
+    originalPlans = await response.json();
+    plans = originalPlans.map(plan => ({ ...plan }));
     if (!plans.length) throw new Error("No plans");
+    initTokenMix();
     const latest = plans.map(p => p.lastChecked).sort().pop();
     $("count").textContent = plans.length + " plans · " + new Set(plans.map(p => p.provider)).size + " providers";
     $("checked").textContent = date(latest);
@@ -645,12 +742,14 @@ async function init() {
     }
     initTable();
     bindPairedHighlight();
+    // Restore disclosures before the first unit redraw creates the chart rows.
+    for (const index of history.state?.home?.chartOpen || []) if (plans[index]) chartOpen.add(plans[index]);
     bindUnitControls(() => {
       drawChart();
       drawTable();
     });
     $("download").disabled = false;
-    $("download").addEventListener("click", downloadCSV);
+    $("download").addEventListener("click", () => downloadCSV(originalPlans));
     $("rankings").hidden = $("plans").hidden = false;
 
     const restored = restoreHomeState();

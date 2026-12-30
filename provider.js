@@ -352,6 +352,9 @@
     notesUnitBanner.id = "notes-unit";
     notesUnitBanner.hidden = true;
     panel.append(notesUnitBanner);
+    const mixNote = pvElement("p", "notes-unit-banner");
+    mixNote.hidden = true;
+    panel.append(mixNote);
 
     // Jump chips when >= 4 tiers
     if (providerPlans.length >= 4) {
@@ -460,9 +463,10 @@
         estRow.append(pvElement("span", "estimate-note", "Assumes $300 Vibe pool for DeepSeek 1017; requires Mistral's own Vibe CLI/harness."));
       }
 
-      estimateUpdaters.push(() => {
-        worstVal.textContent = pvTokenEstimate(plan.tokensPer5Worst);
-        bestVal.textContent = pvTokenEstimate(plan.tokensPer5Best);
+      estimateUpdaters.push(mix => {
+        const estimate = mix ? estimatesAtMix(plan, mix) : plan;
+        worstVal.textContent = pvTokenEstimate(estimate.tokensPer5Worst);
+        bestVal.textContent = pvTokenEstimate(estimate.tokensPer5Best);
       });
       article.append(estRow);
 
@@ -519,7 +523,12 @@
       heading.textContent = "Tokens per " + pvPrice(amount);
       const isPer10 = pvGetMultiplier() !== 1;
       notesUnitBanner.hidden = !isPer10;
-      for (const fn of estimateUpdaters) fn();
+      const mix = typeof readStoredMix === "function" ? readStoredMix() : null;
+      mixNote.hidden = !mix || !mixRates.has(providerName) || mix.every((n, i) => n === defaultMix[i]);
+      if (!mixNote.hidden) {
+        mixNote.textContent = `Estimates assume ${mix[0]}% cached input, ${mix[1]}% fresh input and ${mix[2]}% output.`;
+      }
+      for (const fn of estimateUpdaters) fn(mix);
     }
 
     pvBindUnitControls(redrawForUnit);
