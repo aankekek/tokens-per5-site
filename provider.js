@@ -405,6 +405,9 @@
 
     const list = pvElement("ol", "tier-list");
     const estimateUpdaters = [];
+    const chevron = typeof iconSvg === "function"
+      ? iconSvg("chevron")
+      : '<svg class="icon" aria-hidden="true"><use href="../icons.svg#chevron"/></svg>';
 
     for (const plan of providerPlans) {
       const frag = pvPlanFragment(plan);
@@ -469,7 +472,7 @@
       limitsBtn.type = "button";
       limitsBtn.setAttribute("aria-expanded", "false");
       limitsBtn.setAttribute("aria-controls", detailsId);
-      limitsBtn.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#chevron"/></svg><span>Full plan details</span>';
+      limitsBtn.innerHTML = chevron + "<span>Full plan details</span>";
 
       tierActions.append(limitsBtn, sourceLink(plan, true));
       article.append(tierActions);

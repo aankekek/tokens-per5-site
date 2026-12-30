@@ -188,7 +188,7 @@ function buildDirectory() {
       btn.dataset.provider = provider;
       btn.setAttribute("aria-expanded", "false");
       btn.setAttribute("aria-label", `Show ${provider} plans`);
-      btn.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#chevron"/></svg>';
+      btn.innerHTML = iconSvg("chevron");
       btn.addEventListener("click", () => openProviderGroup(provider));
       item.append(btn);
     }
@@ -204,7 +204,7 @@ function addChartDetails(item, plan, planId) {
   button.dataset.planId = planId;
   button.setAttribute("aria-label", "Details for " + plan.name);
   button.setAttribute("aria-controls", panel.id);
-  button.innerHTML = 'Details<svg class="icon" aria-hidden="true"><use href="#chevron"/></svg>';
+  button.innerHTML = "Details" + iconSvg("chevron");
   function show(open) {
     button.setAttribute("aria-expanded", String(open));
     panel.hidden = !open;
@@ -461,7 +461,7 @@ function drawTable() {
     button.setAttribute("aria-controls", info.id);
     bindEscape(button, info);
     button.type = "button";
-    button.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#chevron"/></svg>';
+    button.innerHTML = iconSvg("chevron");
     const label = planLabel(plan, "");
     if (isProvisional(plan)) {
       label.lastElementChild.append(" ", element("span", "badge-provisional", "Provisional"));

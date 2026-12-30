@@ -19,20 +19,11 @@
   <script src="../provider.js" defer></script>
 </head>
 <body id="top">
-  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
-    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
-    <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 20V4m-6 6 6-6 6 6"/></symbol>
-  </svg>
   <a class="skip" href="#provider-plans">Skip to Ollama plans</a>
   <header class="provider-header">
     <nav class="wrap" aria-label="Main">
       <a class="brand" href="../">
-        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-          <path fill="#94cbff" d="M0 9 16 1l16 8-16 8z"/>
-          <path fill="#5392ff" d="M0 16l4-2 12 6 12-6 4 2-16 8z"/>
-          <path fill="#3063ff" d="M0 23l4-2 12 6 12-6 4 2-16 8z"/>
-        </svg>
+        <img src="../logos/brand.svg" width="32" height="32" alt="" aria-hidden="true">
         <span id="brand-title">Tokens per $5</span>
       </a>
       <div class="jumps">
@@ -41,7 +32,7 @@
         <a href="../#methodology">Methodology</a>
       </div>
       <button class="control download" id="download" disabled>
-        <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+        <svg class="icon" aria-hidden="true"><use href="../icons.svg#download"/></svg>
         <span>Download CSV</span>
       </button>
     </nav>
@@ -78,7 +69,7 @@
   <footer class="wrap">
     <span>The CSV includes every plan, full model lists and estimates per $5.</span>
     <span class="credit">Model by <a href="https://www.deepseek.com">DeepSeek</a></span>
-    <a href="#top">Back to top <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+    <a href="#top">Back to top <svg class="icon" aria-hidden="true"><use href="../icons.svg#arrow"/></svg></a>
   </footer>
 </body>
 </html>

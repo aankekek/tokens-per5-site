@@ -1,6 +1,11 @@
 "use strict";
 
 const $ = id => document.getElementById(id);
+const iconSprite = new URL(
+  "icons.svg",
+  document.currentScript?.src || document.querySelector('script[src$="shared.js"]')?.src || location.href
+).pathname;
+const iconSvg = id => `<svg class="icon" aria-hidden="true"><use href="${iconSprite}#${id}"/></svg>`;
 const dateFormat = new Intl.DateTimeFormat("en-US", {
   month: "short", day: "numeric", year: "numeric", timeZone: "UTC"
 });
@@ -199,7 +204,7 @@ function sourceLink(plan, asButton = false) {
   link.target = "_blank";
   link.rel = "noopener";
   link.setAttribute("aria-label", "Official plan for " + plan.name + " (opens in a new tab)");
-  link.innerHTML += ' <svg class="icon" aria-hidden="true"><use href="#external"/></svg>';
+  link.innerHTML += " " + iconSvg("external");
   return link;
 }
 
@@ -293,7 +298,7 @@ function setupNavigation() {
   toggle.type = "button";
   toggle.setAttribute("aria-expanded", "false");
   toggle.setAttribute("aria-controls", links.id);
-  toggle.innerHTML += '<svg class="icon" aria-hidden="true"><use href="#chevron"/></svg>';
+  toggle.innerHTML += iconSvg("chevron");
   toggle.addEventListener("click", () => {
     toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true"));
   });
