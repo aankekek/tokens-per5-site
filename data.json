@@ -65,14 +65,14 @@
     "weeklyCap": "$1,500/month at DeepSeek peak rates, no rollover; first 24 hours capped at 20% ($300)",
     "tpsOfficial": "",
     "tpsLive": "",
-    "tpsReported": "146 tokens/s (user report)",
+    "tpsReported": "~100–146 tokens/s (user reports)",
     "models": [
       "DeepSeek V4.1 Flash 1214"
     ],
     "yearlyDiscount": "None",
     "source": "https://app.routerplus.com/pass",
     "lastChecked": "2026-12-28",
-    "notes": "Peak rates 24/7, no off-peak; batch/server tools use credit, not Pass; zero data retention (ZDR) on; FP8/FP4; 20 requests (concurrent) · 300 requests/min; single user report >99% cache hit rate (51-minute session)"
+    "notes": "Peak rates 24/7, no off-peak; batch/server tools use credit, not Pass; zero data retention (ZDR) on; FP8/FP4; 20 requests (concurrent) · 300 requests/min; users report 93% to >99% cache hit rate"
   },
   {
     "name": "RouterPlus Pass Plus",
@@ -83,14 +83,14 @@
     "weeklyCap": "$260/month at DeepSeek peak rates, no rollover; first 24 hours capped at 20% ($52)",
     "tpsOfficial": "",
     "tpsLive": "",
-    "tpsReported": "146 tokens/s (user report)",
+    "tpsReported": "~100–146 tokens/s (user reports)",
     "models": [
       "DeepSeek V4.1 Flash 1214"
     ],
     "yearlyDiscount": "None",
     "source": "https://app.routerplus.com/pass",
     "lastChecked": "2026-12-28",
-    "notes": "Peak rates 24/7, no off-peak; batch/server tools use credit, not Pass; zero data retention (ZDR) on; $10 plan signups paused (waitlist); 10 requests (concurrent) · 120 requests/min; single user report >99% cache hit rate (51-minute session)"
+    "notes": "Peak rates 24/7, no off-peak; batch/server tools use credit, not Pass; zero data retention (ZDR) on; $10 plan signups paused (waitlist); 10 requests (concurrent) · 120 requests/min; users report 93% to >99% cache hit rate"
   },
   {
     "name": "RouterPlus Pass",
@@ -378,7 +378,7 @@
     "weeklyCap": "$100/month shared allowance (9 models, off-peak rates), no rollover; no 5-hour window",
     "tpsOfficial": "",
     "tpsLive": "",
-    "tpsReported": "",
+    "tpsReported": "194–209 tokens/s · 1.1–1.6s time to first token (TTFT; user report)",
     "models": [
       "Kimi K3",
       "Kimi K3.1 Pro",
@@ -543,7 +543,7 @@
     "weeklyCap": "$190/month DeepSeek usage at full limit; $40 per 7-day window; no rollover",
     "tpsOfficial": "",
     "tpsLive": "",
-    "tpsReported": "300–400 tokens/s (user report, Go tier)",
+    "tpsReported": "300–400 tokens/s (user report)",
     "models": [
       "DeepSeek V4.1 Flash 1214",
       "Kimi K3.2 Flash",
@@ -795,7 +795,7 @@
     "weeklyCap": "$200/month API-value credits, shared across 34 models; 20% per 5 hours, 50% per week; no rollover",
     "tpsOfficial": "",
     "tpsLive": "~230 tokens/s (live Go, Dec 28)",
-    "tpsReported": "",
+    "tpsReported": "114 tokens/s (user report)",
     "models": [
       "DeepSeek V4.1 Flash 1214",
       "DeepSeek V4.1 Flash 1214 Fast",
@@ -819,7 +819,7 @@
     "yearlyDiscount": "10% (12-month term)",
     "source": "https://opencode.ai/console/go#console-go-plan-go-plus",
     "lastChecked": "2026-12-28",
-    "notes": "2× Go allowance at 4× price (half the tokens/$5); 2× weekday peak rates; requires coding-agent session header; zero data retention (ZDR) claimed (0-day retention)"
+    "notes": "2× Go allowance at 4× price (half the tokens/$5); 2× weekday peak rates; requires coding-agent session header; zero data retention (ZDR) claimed (0-day retention); user reports 98.6% cache hit rate (7 days) and ~10B tokens/mo"
   },
   {
     "name": "OpenDesign Go Pro",
@@ -830,7 +830,7 @@
     "weeklyCap": "$425/month DeepSeek usage at full limit; $90 per 7-day window; no rollover",
     "tpsOfficial": "",
     "tpsLive": "",
-    "tpsReported": "300–400 tokens/s (user report, Go tier)",
+    "tpsReported": "300–400 tokens/s (user report)",
     "models": [
       "DeepSeek V4.1 Flash 1214",
       "Kimi K3.2 Flash",
@@ -913,7 +913,7 @@
     "weeklyCap": "$3,805/month DeepSeek usage at full limit; no rollover",
     "tpsOfficial": "",
     "tpsLive": "",
-    "tpsReported": "300–400 tokens/s (user report, Go tier)",
+    "tpsReported": "300–400 tokens/s (user report)",
     "models": [
       "DeepSeek V4.1 Flash 1214",
       "Kimi K3.2 Flash",
@@ -1059,7 +1059,7 @@
     "weeklyCap": "$710/month DeepSeek usage at full limit; $150 per 7-day window; no rollover",
     "tpsOfficial": "",
     "tpsLive": "",
-    "tpsReported": "300–400 tokens/s (user report, Go tier)",
+    "tpsReported": "300–400 tokens/s (user report)",
     "models": [
       "DeepSeek V4.1 Flash 1214",
       "Kimi K3.2 Flash",
@@ -1142,7 +1142,7 @@
     "weeklyCap": "$2,665/month DeepSeek usage at full limit; no rollover",
     "tpsOfficial": "",
     "tpsLive": "",
-    "tpsReported": "300–400 tokens/s (user report, Go tier)",
+    "tpsReported": "300–400 tokens/s (user report)",
     "models": [
       "DeepSeek V4.1 Flash 1214",
       "Kimi K3.2 Flash",
@@ -1225,7 +1225,7 @@
     "weeklyCap": "$1,585/month DeepSeek usage at full limit; no rollover",
     "tpsOfficial": "",
     "tpsLive": "",
-    "tpsReported": "300–400 tokens/s (user report, Go tier)",
+    "tpsReported": "300–400 tokens/s (user report)",
     "models": [
       "DeepSeek V4.1 Flash 1214",
       "Kimi K3.2 Flash",
@@ -1693,7 +1693,7 @@
     "yearlyDiscount": "None",
     "source": "https://mistral.ai/pricing/",
     "lastChecked": "2026-12-28",
-    "notes": "N/A — no DeepSeek 1214 allowance published; Vibe-only, no included API; data used for training unless you opt out; no zero data retention (ZDR) for Vibe"
+    "notes": "N/A — no DeepSeek 1214 allowance published; Vibe-only, no included API; data used for training unless you opt out; no zero data retention (ZDR) for Vibe; users report 92–95% cache hit rate"
   },
   {
     "name": "Mistral Vibe Max",
@@ -1712,7 +1712,7 @@
     "yearlyDiscount": "Not stated",
     "source": "https://mistral.ai/pricing/",
     "lastChecked": "2026-12-28",
-    "notes": "N/A — no numeric allowance or listed DeepSeek 1214 model; do not assume a $1,500 pool; data used for training unless you opt out"
+    "notes": "N/A — no numeric allowance or listed DeepSeek 1214 model; do not assume a $1,500 pool; data used for training unless you opt out; users report 92–95% cache hit rate"
   },
   {
     "name": "Mistral Vibe Team",
@@ -1731,7 +1731,7 @@
     "yearlyDiscount": "20% (annual)",
     "source": "https://mistral.ai/pricing/",
     "lastChecked": "2026-12-28",
-    "notes": "N/A — no numeric allowance or listed DeepSeek 1214 model; training opt-out available; no zero data retention (ZDR) for Vibe Work/Chat"
+    "notes": "N/A — no numeric allowance or listed DeepSeek 1214 model; training opt-out available; no zero data retention (ZDR) for Vibe Work/Chat; users report 92–95% cache hit rate"
   },
   {
     "name": "UnoRouter Lite",
