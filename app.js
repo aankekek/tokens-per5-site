@@ -222,7 +222,22 @@ function addChartDetails(item, plan, planId) {
   item.append(button, panel);
 }
 
-function initChartFilters() {
+function initChartControls() {
+  // Inline disclosures keep the rankings in view as the estimates change.
+  const controls = [$("filters-toggle"), $("mix-toggle")];
+  for (const button of controls) {
+    const panel = $(button.getAttribute("aria-controls"));
+    button.addEventListener("click", event => {
+      const opening = panel.hidden;
+      for (const other of controls) {
+        const show = opening && button === other;
+        $(other.getAttribute("aria-controls")).hidden = !show;
+        other.setAttribute("aria-expanded", String(show));
+      }
+      if (opening && !event.detail) panel.querySelector("input, .filter-chip").focus();
+    });
+    bindEscape(button, panel);
+  }
   for (const chip of filterChips) {
     chip.addEventListener("click", () => {
       const key = chip.dataset.filter;
@@ -234,7 +249,7 @@ function initChartFilters() {
   function resetFilters() {
     activeFilters.clear();
     drawChart();
-    filterChips[0].focus();
+    ($("chart-filters").hidden ? $("filters-toggle") : filterChips[0]).focus();
   }
   $("filter-reset").addEventListener("click", resetFilters);
   $("clear-filters").addEventListener("click", resetFilters);
@@ -255,6 +270,8 @@ function initTokenMix() {
 
   function applyMix(mix) {
     tokenMix = mix;
+    $("custom-mix").hidden = mix.every((share, index) => share === defaultMix[index]);
+    $("custom-mix").textContent = `${mix[0]}% cached · ${mix[1]}% fresh · ${mix[2]}% output`;
     inputs.forEach((input, i) => {
       const label = mix[i] + "%";
       input.value = mix[i];
@@ -352,6 +369,8 @@ function drawChart(animateSort = false) {
     chip.setAttribute("aria-pressed", String(activeFilters.has(chip.dataset.filter)));
   }
   $("filter-count").hidden = $("filter-reset").hidden = !filters.length;
+  $("filter-total").hidden = !filters.length;
+  $("filter-total").textContent = filters.length;
   $("filter-count").textContent = filters.length ? `Showing ${visible.length} of ${plans.length} plans` : "";
   $("chart-empty").hidden = visible.length > 0;
 
@@ -728,8 +747,12 @@ async function init() {
         $("providers-summary").focus();
       }
     });
-    initChartFilters();
+    initChartControls();
+    initTracking();
     $("ranking").addEventListener("change", () => drawChart(true));
+    for (const link of document.querySelectorAll('a[href="#providers"]')) {
+      link.addEventListener("click", () => handleHash("#providers"));
+    }
     for (const link of document.querySelectorAll('a[href="#methodology"]')) {
       link.addEventListener("click", event => {
         event.preventDefault();
@@ -773,3 +796,9 @@ async function init() {
 }
 
 init();
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("offline.js").catch(() => {
+    // Storage policies can disable offline reloads. The open page still works.
+  });
+}

@@ -1,0 +1,198 @@
+"use strict";
+
+// Store one manual snapshot per plan, most recently edited first. Plan names
+// survive sorting and data reordering. Estimates always use the current tab's mix.
+function initTracking() {
+  const key = "tokens-usage-v1";
+  const dialog = $("usage");
+  const picker = $("usage-plan");
+  const amount = $("used");
+  const elapsed = $("elapsed");
+  const cycle = $("cycle");
+  const clear = $("usage-clear");
+  const available = new Map(sorted(plans, "name", false).map(plan => [plan.name, plan]));
+  let entries = [];
+  let temporary = false;
+
+  function read() {
+    if (temporary) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem(key));
+      entries = Array.isArray(saved) ? saved.filter(entry => available.has(entry?.plan)
+        && Number.isSafeInteger(entry.used) && entry.used >= 0
+        && Number.isInteger(entry.cycle) && entry.cycle >= 28 && entry.cycle <= 31
+        && Number.isInteger(entry.elapsed) && entry.elapsed >= 1 && entry.elapsed <= entry.cycle) : [];
+    } catch {
+      entries = [];
+    }
+  }
+
+  function write() {
+    try {
+      if (entries.length) localStorage.setItem(key, JSON.stringify(entries));
+      else localStorage.removeItem(key);
+      temporary = false;
+    } catch {
+      temporary = true;
+    }
+  }
+
+  function updateStorageNote() {
+    clear.hidden = !entries.some(entry => entry.plan === picker.value);
+    $("usage-storage").textContent = temporary
+      ? "Storage blocked. Changes last until you leave."
+      : clear.hidden ? "Saves in this browser only." : "Saved in this browser only.";
+  }
+
+  function parseAmount(text) {
+    const match = text.trim().match(/^((?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?)\s*([kmb]?)$/i);
+    if (!match) return NaN;
+    const exponent = { K: 3, M: 6, B: 9 }[match[2].toUpperCase()] || 0;
+    return Number(match[1].replaceAll(",", "") + "e" + exponent);
+  }
+
+  function render(plan, used, days, length) {
+    const daily = used / days;
+    const projected = daily * length;
+    const finite = plan.tokensPer5Worst > 0;
+    const report = $("usage-report");
+    $("daily").textContent = tokens(daily);
+    $("usage-track").hidden = !finite;
+    $("balance-label").textContent = finite ? "Tokens left" : "Tokens used";
+    $("balance").textContent = tokens(used);
+    $("projection").textContent = days === length ? "This cycle is complete."
+      : `At this pace, you’ll use ${tokens(projected)} tokens in ${length} days.`;
+    report.classList.remove("over");
+    if (!finite) {
+      $("usage-share").textContent = plan.tokensPer5Worst < 0 ? "Unlimited" : "No estimate";
+      $("usage-limit").textContent = "";
+      return;
+    }
+
+    // These are already mix-adjusted by initTokenMix. Never apply the chart unit.
+    const capacity = plan.tokensPer5Worst * (plan.pricePerMonth / 5);
+    const share = used / capacity;
+    const percentage = share * 100;
+    const percent = percentage > 0 && percentage < 0.1 ? "<0.1" : Number(percentage.toFixed(1));
+    $("usage-share").textContent = percent + "% used";
+    $("usage-limit").textContent = "of " + tokens(capacity) + " tokens";
+    $("usage-fill").style.transform = `scaleX(${Math.min(1, share)})`;
+    $("balance").textContent = tokens(Math.max(0, capacity - used));
+    if (projected > capacity) {
+      report.classList.add("over");
+      $("projection").textContent = used > capacity
+        ? `You’re ${tokens(used - capacity)} tokens over the monthly estimate.`
+        : `At this pace, you’ll reach the estimate on day ${Math.ceil(capacity / daily)} of ${length}.`;
+    }
+  }
+
+  function update(save) {
+    const plan = available.get(picker.value);
+    const used = parseAmount(amount.value);
+    const days = elapsed.valueAsNumber;
+    const length = Number(cycle.value);
+    elapsed.max = length;
+    const badAmount = amount.value !== "" && !Number.isSafeInteger(used);
+    const badDays = elapsed.validity.badInput || (elapsed.value !== "" && !elapsed.validity.valid);
+    amount.setAttribute("aria-invalid", String(badAmount));
+    elapsed.setAttribute("aria-invalid", String(badDays));
+    $("usage-error").textContent = badAmount ? "Enter a whole token count, like 250000000 or 250M."
+      : badDays ? `Enter 1 to ${length} whole days.` : "";
+    const complete = plan && Number.isSafeInteger(used) && Number.isInteger(days) && !badDays;
+    $("usage-report").hidden = !complete;
+    if (complete) {
+      render(plan, used, days, length);
+      if (save) {
+        read();
+        entries = [{ plan: plan.name, used, elapsed: days, cycle: length },
+          ...entries.filter(entry => entry.plan !== plan.name)];
+        write();
+      }
+    }
+    updateStorageNote();
+    if (!temporary && !complete && !clear.hidden) $("usage-storage").textContent = "Last valid entry saved.";
+  }
+
+  function basis(plan) {
+    if (plan.tokensPer5Best < 0) return "Openscale has no token cap. Your tier limits concurrent agents.";
+    if (!plan.tokensPer5Best) return "There’s no verified token allowance for this plan. You can still track your daily average.";
+    if (plan.provider === "NanoGPT") return "Only input counts. The weekly allowance resets even if you have tokens left.";
+    if (plan.provider === "DeepRelay") return "This estimate assumes 1% output. Input and output have separate limits.";
+    if (plan.provider === "100millionseek") return "All tokens count equally. Unused tokens expire each day.";
+    if (plan.provider === "Ozore") return "This estimate is disputed. Ozore doesn’t publish a cached input rate.";
+    const mix = `${tokenMix[0]}% cached, ${tokenMix[1]}% fresh, ${tokenMix[2]}% output`;
+    const low = tokens(plan.tokensPer5Worst * (plan.pricePerMonth / 5));
+    const high = tokens(plan.tokensPer5Best * (plan.pricePerMonth / 5));
+    return low === high ? `About ${low} tokens at ${mix}. Daily or weekly limits may apply.`
+      : `Uses the low end of ${low}–${high} tokens at ${mix}. Daily or weekly limits may apply.`;
+  }
+
+  function selectPlan() {
+    const plan = available.get(picker.value);
+    const saved = entries.find(entry => entry.plan === picker.value);
+    $("usage-fields").hidden = !plan;
+    $("usage-intro").hidden = Boolean(plan);
+    const warning = !plan ? "" : isProvisional(plan) ? "This plan’s allowance is provisional."
+      : /signups paused|waitlist/i.test(plan.notes) ? "New signups are on hold. Existing subscribers can track usage."
+      : plan.name === "Mistral Vibe Pro" ? "Assumes a $300 pool for DeepSeek 1017. Access to 1214 is unverified." : "";
+    $("plan-warning").hidden = !warning;
+    $("plan-warning").textContent = warning;
+    $("used-label").textContent = plan?.provider === "NanoGPT" ? "Input tokens used this cycle" : "Tokens used this cycle";
+    amount.value = saved?.used ?? "";
+    elapsed.value = saved?.elapsed ?? "";
+    cycle.value = saved?.cycle ?? (plan?.provider === "BujuanTools" ? 31 : plan?.provider === "Token Harbor" ? 28 : 30);
+    $("usage-basis").textContent = plan ? basis(plan) : "";
+    update(false);
+  }
+
+  function loadPlans() {
+    picker.replaceChildren(picker.options[0]);
+    const names = new Set(entries.map(entry => entry.plan));
+    const recent = element("optgroup");
+    recent.label = temporary ? "This visit" : "Saved plans";
+    const others = element("optgroup");
+    others.label = "Other plans";
+    for (const name of new Set([...names, ...available.keys()])) {
+      const plan = available.get(name);
+      const cost = plan.tokensPer5Best < 0 ? "from " + price(plan.pricePerMonth) : price(plan.pricePerMonth);
+      const unit = name === "Mistral Vibe Team" ? "/user/mo" : "/mo";
+      const group = !names.size ? picker : names.has(name) ? recent : others;
+      group.append(new Option(`${name} · ${cost}${unit}`, name));
+    }
+    if (names.size) picker.append(recent, others);
+    picker.value = entries[0]?.plan || "";
+    selectPlan();
+  }
+
+  picker.addEventListener("change", selectPlan);
+  for (const field of [amount, elapsed, cycle]) field.addEventListener("input", () => update(true));
+  clear.addEventListener("click", () => {
+    read();
+    entries = entries.filter(entry => entry.plan !== picker.value);
+    write();
+    loadPlans();
+    picker.focus();
+  });
+  $("usage-open").disabled = false;
+  $("usage-open").addEventListener("click", event => {
+    read();
+    loadPlans();
+    dialog.classList.toggle("from-pointer", event.detail > 0);
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  });
+  $("usage-close").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", event => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener("close", () => $("usage-open").focus({ preventScroll: true }));
+  dialog.addEventListener("keydown", event => {
+    if (event.key !== "Tab") return;
+    const first = $("usage-close");
+    const last = !clear.hidden ? clear : picker.value ? cycle : picker;
+    if (event.shiftKey && document.activeElement === first || !event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  });
+}

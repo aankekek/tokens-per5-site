@@ -22,7 +22,17 @@ Openscale Unlimited ranks first by token allowance. It has a full bar and two �
 
 The $10 option doubles estimates before rounding in the chart, tooltips, table, methodology and provider pages. The scale doubles with the values, so bar widths and sort order stay the same. Prices, limits and original notes keep their published units. The current tab remembers the selection in `sessionStorage`.
 
-Quick filter chips above the chart — `ZDR`, `Flat 24/7`, `≤$10/mo` and `Available now` — narrow only the chart, with AND logic when several are active: every active predicate must match. `ZDR` matches providers claiming zero data retention by default including upstream (`zdrProviders` in [app.js](app.js)); BujuanTools is not in that set because its zero prompt logging claim covers only its gateway, with an unnamed upstream. `Flat 24/7` matches plans whose worst- and best-case estimates agree and are non-zero. `≤$10/mo` matches `0 < pricePerMonth ≤ 10`. `Available now` matches plans with an estimate that are not provisional, are not the paused RouterPlus Pass or Pass Plus, and whose notes do not mention a waitlist or paused signups. While any filter is active a live count reads “Showing X of Y plans” (`role="status"`) beside a Reset button; the empty state offers Clear filters. Reset (or Clear filters) clears all chips, redraws and returns focus to the first chip. Each chip is a toggle button with `aria-pressed`. The axis rescales to the filtered plans’ highest best-case estimate, falling back to the full set when the filtered set has no finite estimate. Filter state is saved with the rest of the home state on `pagehide` and on navigating away, and restored on return (unknown keys ignored). Filters do not affect the Plan details table or the CSV export, which always include every plan.
+Filters opens a row of chips above the chart — `ZDR`, `Flat 24/7`, `≤$10/mo` and `Available now` — narrow only the chart, with AND logic when several are active: every active predicate must match. `ZDR` matches providers claiming zero data retention by default including upstream (`zdrProviders` in [app.js](app.js)); BujuanTools is not in that set because its zero prompt logging claim covers only its gateway, with an unnamed upstream. `Flat 24/7` matches plans whose worst- and best-case estimates agree and are non-zero. `≤$10/mo` matches `0 < pricePerMonth ≤ 10`. `Available now` matches plans with an estimate that are not provisional, are not the paused RouterPlus Pass or Pass Plus, and whose notes do not mention a waitlist or paused signups. While any filter is active a live count reads “Showing X of Y plans” (`role="status"`) beside a Reset button; the empty state offers Clear filters. Reset or Clear filters clears all chips and returns focus to the first chip or to Filters if the chips are hidden. Each chip is a toggle button with `aria-pressed`. The axis rescales to the filtered plans’ highest best-case estimate, falling back to the full set when the filtered set has no finite estimate. Filter state is saved with the rest of the home state on `pagehide` and on navigating away, and restored on return (unknown keys ignored). Filters do not affect the Plan details table or the CSV export, which always include every plan.
+
+## My usage
+
+The header opens a dialog that sits at the bottom of phones. Pick a plan, enter tokens used this cycle (250000000, 250,000,000 and 250M all work) and the number of days elapsed. Choose 28–31 days for the projection. The default is 30 days, 28 for Token Harbor and 31 for BujuanTools. Update the figures by hand when usage changes or a new cycle starts.
+
+[tracking.js](tracking.js) uses the current tab’s mix. It multiplies the chart’s unrounded worst-case tokens per $5 by the monthly price divided by five. If the best case is higher, the explanation gives both bounds. The comparison toggle has no effect here. The daily average is usage divided by days elapsed. Extending that average through the cycle gives the projected total or, if it exceeds the estimate, the day you’d reach it. These figures can’t predict shorter usage limits or expiring credits. Unlimited and unverified plans show the daily average and projection without a percentage or remaining balance.
+
+The localStorage key `tokens-usage-v1` holds an array of `{plan, used, elapsed, cycle}` records, one per plan name, most recent first. Valid entries save automatically. Clear plan removes the selected entry and deletes the key when the last entry goes. If storage is blocked, the dialog keeps changes in memory while the page stays open. No usage data goes into the URL, CSV, page history or network requests.
+
+On HTTPS or localhost, [offline.js](offline.js) caches the public home page, scripts, styles, icons and plan data after the first online visit. It tries the network first and falls back to those files on a connection failure. The check date still refers to the data on screen. Provider pages and external sites need a connection.
 
 ## Provider colors and logos
 
@@ -42,7 +52,7 @@ Host location appears beside the price and discount in expanded details when the
 
 Provider pages keep the catch visible while the facts are closed. Full plan details reveals the remaining fields beneath it. The date stays under the tier name. Up to two tiers can stay open for comparison. A single tier opens by default. Following a tier link opens it and focuses its heading.
 
-The provider directory above the chart opens an alphabetical grid. Each provider name is a link. A separate arrow expands tiers and monthly prices for one provider at a time.
+The provider count in the hero and the Providers link in navigation open an alphabetical grid below the chart. Each provider name is a link. A separate arrow expands tiers and monthly prices for one provider at a time.
 
 ## Search, methodology and export
 
@@ -50,7 +60,7 @@ The headers identify DeepSeek V4.1 Flash 1214. Full model lists remain searchabl
 
 The Plan details table starts closed with search and its match count visible. Typing a query, following `#plans` or pressing the heading opens it. Matches in usage limits, speed or notes automatically expand the relevant rows. Model matches return the plan without displaying the list. Clearing search leaves the table open. Legacy `#plan-N` links clear a conflicting filter, open that row and focus its button. Table sorting is independent of chart sorting.
 
-How we calculate this opens the methodology and focuses its summary. The text explains full use, disputed estimates and the two provisional OpenDesign Ultra tiers. The return link leads back to the rankings.
+The Methodology link opens the explanation and focuses its summary. The text explains full use, disputed estimates and the two provisional OpenDesign Ultra tiers. The return link leads back to the rankings.
 
 Download CSV sits beside the export note in the footer on every page. It always includes all 51 plans, original model lists and per-$5 estimates. Unavailable estimates export as zero and uncapped estimates as Unlimited. Speed columns are `tpsOfficial`, `tpsLive` and `tpsReported`.
 
@@ -60,7 +70,7 @@ At 920px and below, each bar spans the row beneath the plan name and price. Both
 
 At 800px and below, Menu opens a vertical list of links that floats over the page just below the header. Escape returns focus to Menu. Selecting a link, clicking outside or moving focus away closes the list. Filter chips and the reset buttons get a 44px minimum height at 800px and below, and at 480px and below the four chips sit two per row with the count/reset summary full-width beneath them.
 
-Use the arrow keys to switch units. Enter follows a plan link. Enter or Space toggles details. Escape closes the panel from its button or a link inside it and returns focus to the button. Reduced motion disables transitions and chart reordering animations.
+Filters and the mix button each open an inline panel. Only one panel opens at a time. Escape closes it and returns focus to its button. My usage keeps keyboard focus inside the dialog until you close it or press Escape. Use the arrow keys to switch units. Enter follows a plan link. Enter or Space toggles details. Escape closes the panel from its button or a link inside it and returns focus to the button. Reduced motion disables transitions and chart reordering animations.
 
 ## Local checks
 

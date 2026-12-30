@@ -7,7 +7,9 @@
   <meta name="description" content="Compare DeepSeek V4.1 Flash 1214 subscription prices, token allowances and usage limits. Check each plan’s sources or download the data as a CSV.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%234784ff' d='M0 9 16 1l16 8-16 8zM0 16l4-2 12 6 12-6 4 2-16 8zM0 23l4-2 12 6 12-6 4 2-16 8z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="home.css">
   <script src="shared.js" defer></script>
+  <script src="tracking.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body id="top">
@@ -18,8 +20,12 @@
         <img src="logos/brand.svg" width="32" height="32" alt="" aria-hidden="true">
         <span id="brand-title">Tokens per $5</span>
       </a>
+      <button type="button" class="control" id="usage-open" aria-haspopup="dialog" aria-controls="usage" disabled>
+        <svg class="icon" aria-hidden="true"><use href="icons.svg#gauge"/></svg>My usage
+      </button>
       <div class="jumps">
         <a href="#rankings">Rankings</a>
+        <a href="#providers">Providers</a>
         <a href="#plans">Plan details</a>
         <a href="#methodology">Methodology</a>
       </div>
@@ -34,7 +40,7 @@
           <h1><span class="model-name">DeepSeek</span> V4.1 <span class="model-flash">Flash</span> <span class="model-tag">1214</span></h1>
           <p>How many tokens does <span class="unit-price">$5</span> buy if you use your full monthly allowance?</p>
           <div class="meta" id="meta" role="status">
-            <span><svg class="icon" aria-hidden="true"><use href="icons.svg#bars"/></svg><span id="count">Loading plans…</span></span>
+            <span><svg class="icon" aria-hidden="true"><use href="icons.svg#bars"/></svg><a href="#providers" id="count">Loading plans…</a></span>
             <span><svg class="icon" aria-hidden="true"><use href="icons.svg#calendar"/></svg><span><span class="check-label">Checked </span><span id="checked"></span></span></span>
           </div>
           <noscript>Turn on JavaScript to see the plans.</noscript>
@@ -76,35 +82,32 @@
           <label><input type="radio" name="unit" value="5" checked><span>$5</span></label>
           <label><input type="radio" name="unit" value="10"><span>$10</span></label>
         </div>
-        <span class="sort-caption" aria-hidden="true">Sort plans by</span>
-        <label class="control sort">
-          <svg class="icon" aria-hidden="true"><use href="icons.svg#sort"/></svg>
-          <span class="sr">Sort chart by</span>
-          <select id="ranking">
-            <option value="tokensPer5Worst">Worst case</option>
-            <option value="tokensPer5Best">Best case</option>
-            <option value="pricePerMonth">Lowest price</option>
-            <option value="name">Name A–Z</option>
-          </select>
-          <svg class="icon" aria-hidden="true"><use href="icons.svg#chevron"/></svg>
-        </label>
-      </div>
-
-      <div class="chart-subbar">
-        <p class="chart-hint">Estimates assume <strong><span id="cached-share">97%</span> cached input</strong>, <span id="fresh-share">2%</span> fresh input and <span id="output-share">1%</span> output.</p>
-        <details class="directory" id="providers">
-          <summary id="providers-summary">
-            <svg class="icon" aria-hidden="true"><use href="icons.svg#grid"/></svg>
-            <span><span class="browse">Browse </span><span id="providers-label">21 providers</span></span>
+        <div class="chart-tools">
+          <label class="control sort">
+            <svg class="icon" aria-hidden="true"><use href="icons.svg#sort"/></svg>
+            <span class="sr">Sort chart by</span>
+            <select id="ranking">
+              <option value="tokensPer5Worst">Worst case</option>
+              <option value="tokensPer5Best">Best case</option>
+              <option value="pricePerMonth">Lowest price</option>
+              <option value="name">Name A–Z</option>
+            </select>
             <svg class="icon" aria-hidden="true"><use href="icons.svg#chevron"/></svg>
-          </summary>
-          <div class="directory-body">
-            <div class="directory-grid" id="provider-grid" role="list"></div>
-          </div>
-        </details>
-        <a href="#methodology" class="how-link" id="how-link"><svg class="icon" aria-hidden="true"><use href="icons.svg#info"/></svg><span class="how-long">How we calculate this</span><span class="how-short">How it works</span></a>
+          </label>
+          <button class="control" type="button" id="filters-toggle" aria-expanded="false" aria-controls="chart-filters">
+            <svg class="icon" aria-hidden="true"><use href="icons.svg#filter"/></svg>
+            Filters<span id="filter-total" hidden></span>
+          </button>
+          <button type="button" id="mix-toggle" aria-expanded="false" aria-controls="mix-panel">
+            <svg class="icon" aria-hidden="true"><use href="icons.svg#sliders"/></svg>
+            <span class="mix-short" aria-hidden="true">Mix</span>
+            <span class="mix-full"><span class="sr">Token mix, </span><span id="cached-share">97%</span> cached · <span id="fresh-share">2%</span> fresh · <span id="output-share">1%</span> output</span>
+            <svg class="icon" aria-hidden="true"><use href="icons.svg#chevron"/></svg>
+          </button>
+        </div>
       </div>
-      <div class="token-mix" role="group" aria-label="Token mix" aria-describedby="mix-help">
+      <p id="custom-mix" hidden></p>
+      <div class="token-mix" id="mix-panel" role="group" aria-label="Token mix" aria-describedby="mix-help" hidden>
         <div class="mix-heading">
           <span id="mix-help">Set two sliders. The third adjusts.</span>
           <button type="button" class="filter-reset" id="mix-reset" title="Restore 97% cached input, 2% fresh input and 1% output">
@@ -125,15 +128,15 @@
           <span aria-hidden="true">1%</span>
         </label>
       </div>
-      <div class="chart-filters" id="chart-filters" role="group" aria-label="Filter chart plans">
+      <div class="chart-filters" id="chart-filters" role="group" aria-label="Filter chart plans" hidden>
         <button type="button" class="filter-chip" data-filter="zdr" aria-pressed="false" title="The provider says zero data retention applies by default, including at upstream providers.">ZDR</button>
         <button type="button" class="filter-chip" data-filter="flat" aria-pressed="false">Flat 24/7</button>
         <button type="button" class="filter-chip" data-filter="under10" aria-pressed="false">≤$10/mo</button>
         <button type="button" class="filter-chip" data-filter="available" aria-pressed="false">Available now</button>
-        <div class="filter-summary">
-          <span class="filter-count" id="filter-count" role="status" hidden></span>
-          <button type="button" class="filter-reset" id="filter-reset" hidden>Reset</button>
-        </div>
+      </div>
+      <div class="filter-summary">
+        <span class="filter-count" id="filter-count" role="status" hidden></span>
+        <button type="button" class="filter-reset" id="filter-reset" hidden>Reset</button>
       </div>
       <div class="mobile-key" aria-hidden="true">
         <span class="key"><i class="solid"></i>Worst case</span>
@@ -150,6 +153,17 @@
       <ol id="bars" aria-label="Plans sorted by tokens per five dollars"></ol>
       <div id="chart-empty" hidden>No plans match those filters. <button type="button" class="filter-reset" id="clear-filters">Clear filters</button></div>
     </section>
+
+    <details class="directory panel" id="providers">
+      <summary id="providers-summary">
+        <svg class="icon" aria-hidden="true"><use href="icons.svg#grid"/></svg>
+        <span>Browse <span id="providers-label">21 providers</span></span>
+        <svg class="icon" aria-hidden="true"><use href="icons.svg#chevron"/></svg>
+      </summary>
+      <div class="directory-body">
+        <div class="directory-grid" id="provider-grid" role="list"></div>
+      </div>
+    </details>
 
     <details class="panel method" id="methodology">
       <summary id="methodology-summary">
@@ -214,6 +228,58 @@
       </div>
     </section>
   </main>
+  <dialog id="usage" aria-labelledby="usage-title">
+    <div class="usage-body">
+      <div class="usage-head">
+        <h2 id="usage-title"><svg class="icon" aria-hidden="true"><use href="icons.svg#gauge"/></svg>My usage</h2>
+        <button id="usage-close" type="button" aria-label="Close usage tracker"><svg class="icon" aria-hidden="true"><use href="icons.svg#close"/></svg></button>
+      </div>
+      <p id="usage-intro">Choose your plan to see how fast you’re using your monthly allowance.</p>
+      <label for="usage-plan">Monthly plan</label>
+      <div class="plan-picker">
+        <select id="usage-plan" autofocus autocomplete="off"><option value="">Choose a plan</option></select>
+        <svg class="icon" aria-hidden="true"><use href="icons.svg#chevron"/></svg>
+      </div>
+      <p id="plan-warning" hidden></p>
+      <div id="usage-fields" hidden>
+        <label for="used" id="used-label">Tokens used this cycle</label>
+        <input id="used" type="text" inputmode="decimal" placeholder="e.g. 250000000 or 250M" autocomplete="off" aria-describedby="usage-error">
+        <div class="usage-days">
+          <label>Days elapsed
+            <input id="elapsed" type="number" min="1" max="30" inputmode="numeric" placeholder="e.g. 10" autocomplete="off" aria-describedby="usage-error">
+          </label>
+          <label>Cycle length
+            <select id="cycle" autocomplete="off">
+              <option value="28">28 days</option>
+              <option value="29">29 days</option>
+              <option value="30" selected>30 days</option>
+              <option value="31">31 days</option>
+            </select>
+          </label>
+        </div>
+        <p id="usage-error" role="alert"></p>
+        <div role="status" aria-atomic="true">
+          <div id="usage-report" hidden>
+            <div class="usage-line">
+              <strong id="usage-share"></strong>
+              <span id="usage-limit"></span>
+            </div>
+            <div id="usage-track" aria-hidden="true"><div id="usage-fill"></div></div>
+            <dl>
+              <div><dt>Daily average</dt><dd id="daily"></dd></div>
+              <div><dt id="balance-label">Tokens left</dt><dd id="balance"></dd></div>
+            </dl>
+            <p id="projection"></p>
+          </div>
+          <p id="usage-basis"></p>
+        </div>
+      </div>
+      <div class="usage-footer">
+        <span id="usage-storage" role="status">Saves in this browser only.</span>
+        <button type="button" class="filter-reset" id="usage-clear" hidden>Clear plan</button>
+      </div>
+    </div>
+  </dialog>
   <footer class="wrap">
     <span>The CSV includes every plan, full model lists and estimates per $5 at the default mix.</span>
     <span class="credit">Model by <a href="https://www.deepseek.com">DeepSeek</a></span>
