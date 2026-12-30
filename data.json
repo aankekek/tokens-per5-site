@@ -101,14 +101,14 @@
     "weeklyCap": "$125/month at DeepSeek peak rates, no rollover; first 24 hours capped at 20% ($25)",
     "tpsOfficial": "",
     "tpsLive": "",
-    "tpsReported": "146 tokens/s (user report)",
+    "tpsReported": "~100–146 tokens/s (user reports)",
     "models": [
       "DeepSeek V4.1 Flash 1214"
     ],
     "yearlyDiscount": "None",
     "source": "https://app.routerplus.com/pass",
     "lastChecked": "2026-12-28",
-    "notes": "Peak rates 24/7, no off-peak; batch/server tools use credit, not Pass; zero data retention (ZDR) on; $5 plan signups paused (waitlist); 5 requests (concurrent) · 60 requests/min; single user report >99% cache hit rate (51-minute session)"
+    "notes": "Peak rates 24/7, no off-peak; batch/server tools use credit, not Pass; zero data retention (ZDR) on; $5 plan signups paused (waitlist); 5 requests (concurrent) · 60 requests/min; users report 93% to >99% cache hit rate"
   },
   {
     "name": "Vercel Token Pass",
@@ -153,7 +153,7 @@
     "yearlyDiscount": "20% (annual)",
     "source": "https://mistral.ai/pricing/",
     "lastChecked": "2026-12-28",
-    "notes": "Assumes $300 Vibe pool for DeepSeek 1017 (not 1214); Vibe CLI/harness only; no numeric allowance published"
+    "notes": "Assumes $300 Vibe pool for DeepSeek 1017 (not 1214); Vibe CLI/harness only; no numeric allowance published; users report 92–95% cache hit rate"
   },
   {
     "name": "DeepRelay Base",
@@ -301,7 +301,7 @@
     "weeklyCap": "$200/month API-value allowance; 10% per 5 hours & 25% per 7 days (fixed blocks); no rollover",
     "tpsOfficial": "Up to 200+ tokens/s (marketing)",
     "tpsLive": "",
-    "tpsReported": "50–60 tokens/s (user report)",
+    "tpsReported": "50–60 tokens/s at times, sometimes near Vercel speed (user reports)",
     "models": [
       "DeepSeek V4.1 Flash 1214",
       "DeepSeek V4.1 Flash 1017",
@@ -367,7 +367,7 @@
     "yearlyDiscount": "10% (12-month term)",
     "source": "https://opencode.ai/console/go#console-go-plan-go",
     "lastChecked": "2026-12-28",
-    "notes": "API-value credits, not raw tokens; 2× weekday peak rates; requires coding-agent session header; zero data retention (ZDR) claimed (0-day retention); Fast variant not in chart"
+    "notes": "API-value credits, not raw tokens; 2× weekday peak rates; requires coding-agent session header; zero data retention (ZDR) claimed (0-day retention); Fast variant not in chart; user reports 98.6% cache hit rate (7 days) and ~10B tokens/mo"
   },
   {
     "name": "Vercel Token Pass Plus",
@@ -499,7 +499,7 @@
     "yearlyDiscount": "None",
     "source": "https://commandcode.ai/pricing#pricing-plans",
     "lastChecked": "2026-12-28",
-    "notes": "$10/month + unpublished fee; 2× peak rates; boosted credits may be cut (Terms disclaim >1:1 value); session-ID header required; zero data retention (ZDR) off by default; users report ~95–98% warm cache hit rate; 0–8% cache collapses"
+    "notes": "$10/month + unpublished fee; 2× peak rates; boosted credits may be cut (Terms disclaim >1:1 value); session-ID header required; zero data retention (ZDR) off by default; users report ~95–98% warm cache hit rate; 0–8% cache collapses; users report up to 14.5B tokens/mo (~99% cache hit rate, implied)"
   },
   {
     "name": "Fireworks Nexus Pro",
@@ -618,7 +618,7 @@
     "weeklyCap": "$40/month API-value allowance; 10% per 5 hours & 25% per 7 days (fixed blocks); no rollover",
     "tpsOfficial": "Up to 200+ tokens/s (marketing)",
     "tpsLive": "",
-    "tpsReported": "50–60 tokens/s (user report)",
+    "tpsReported": "50–60 tokens/s at times, sometimes near Vercel speed (user reports)",
     "models": [
       "DeepSeek V4.1 Flash 1214",
       "DeepSeek V4.1 Flash 1017",
