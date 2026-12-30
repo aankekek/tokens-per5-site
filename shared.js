@@ -35,7 +35,7 @@ const brands = new Map([
   ["Openscale", ["openscale", "#C026D3"]],
   ["xKiro", ["xkiro", "#0E7490"]],
   ["OMP Pass", ["omppass", "#9A3412"]],
-  ["BujuanTools", ["bujuantools", "#0D9488"]]
+  ["BujuanTools", ["bujuantools", "#007A68"]]
 ]);
 
 // Key by provider name. Values contain operator (city, country), ISO alpha-2 code
