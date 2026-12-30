@@ -55,7 +55,7 @@ header > nav {
   letter-spacing: -.015em;
 }
 .brand { gap: 10px; margin-right: auto; font-size: 1.25rem; font-weight: 750; letter-spacing: -.05em; }
-.brand svg { width: 29px; height: auto; }
+.brand :is(svg, img) { width: 29px; height: auto; }
 .jumps { align-self: stretch; gap: 34px; color: #48556e; font-size: .9375rem; font-weight: 500; }
 .jumps a { display: flex; align-items: center; height: 100%; }
 .jumps a:hover, .jumps a:focus-visible, header:has(.art) .jumps a[href="#rankings"] {
@@ -546,7 +546,7 @@ footer a { gap: 6px; white-space: nowrap; font-weight: 500; }
   }
   .jumps a:hover, .jumps a:focus-visible, header:has(.art) .jumps a[href="#rankings"] { box-shadow: none; }
   .brand { font-size: 1.125rem; gap: 7px; }
-  .brand svg { width: 26px; }
+  .brand :is(svg, img) { width: 26px; }
   .menu-toggle { display: inline-flex; min-height: 50px; }
   .menu-toggle[aria-expanded="true"] { color: var(--blue); }
   .menu-toggle[aria-expanded="false"] + .jumps { display: none; }

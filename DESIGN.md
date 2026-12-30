@@ -4,7 +4,9 @@ The tracker compares 51 subscriptions from 21 providers for DeepSeek V4.1 Flash 
 
 ## Layout and visual identity
 
-The stacked blue chips identify the tracker in the navigation and browser tab. A pale blue band separates navigation from the rankings. The [local whale](logos/deepseek-whale-white.png) masks a blue gradient and a fine dot pattern. The curves beneath it use inline SVG. On phones the model name breaks across two lines so the whale still fits beside it.
+The stacked blue chips identify the tracker in the navigation and browser tab. The home and provider pages use [logos/brand.svg](logos/brand.svg) in the navigation and share the [icons.svg](icons.svg) sprite for controls and links. [404.html](404.html) keeps the brand and icons inline so they work at any URL depth.
+
+A pale blue band separates navigation from the rankings. The [local whale](logos/deepseek-whale-white.png) masks a blue gradient and a fine dot pattern. The hero SVG stays inline so `drawWaves()` in [app.js](app.js) can draw the curves beneath the whale. On phones the model name breaks across two lines so the whale still fits beside it.
 
 The chart and provider tiers use white backgrounds, dark text and tabular figures. Blue identifies controls and links. Amber draws attention to the first catch in each plan. Typography uses system fonts throughout. The page loads its data, scripts and images from the same directory tree. Internal links are relative so the site works at the domain root or under a project path.
 
