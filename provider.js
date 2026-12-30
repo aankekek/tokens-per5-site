@@ -35,7 +35,7 @@
     ["Openscale", ["openscale", "#C026D3"]],
     ["xKiro", ["xkiro", "#0E7490"]],
     ["OMP Pass", ["omppass", "#9A3412"]],
-    ["BujuanTools", ["bujuantools", "#007A68"]]
+    ["BujuanTools", ["bujuantools", "#2A2724"]]
   ]);
 
   let pvLocalMultiplier = 1;
