@@ -1837,14 +1837,14 @@
     "weeklyCap": "Basically unlimited DeepSeek V4.1 Flash tokens (10M tokens/min rate limit); Lite $29/month, 2 agents (concurrent) · Plus $59/month, 4 agents (concurrent) · Pro $119/month, 8 agents (concurrent) · Crew $239/month, 16 agents (concurrent)",
     "tpsOfficial": "",
     "tpsLive": "",
-    "tpsReported": "",
+    "tpsReported": "15.3–27.9 tokens/s effective · 3.28–18.93s time to first token (TTFT; user report)",
     "models": [
       "DeepSeek V4.1 Flash 1214"
     ],
     "yearlyDiscount": "None",
     "source": "https://openscale.so/unlimited#plans",
-    "lastChecked": "2026-12-29",
-    "notes": "Personal use only, key cannot be shared; 100 requests/min · 10M tokens/min rate limit; other models and fast mode excluded"
+    "lastChecked": "2026-12-31",
+    "notes": "Personal use only, key cannot be shared; 100 requests/min · 10M tokens/min rate limit; other models and fast mode excluded; user report (r/opencode, 2026-12-31): after ~1.2B tokens consumed, as context grew 129k→640k pure decode fell 61.3→32.5 tok/s, median TTFT rose 3.28s→18.93s and effective speed fell 24.9→15.3 tok/s; fresh 15.4k session 30.0 tok/s pure decode / 27.9 effective / 8.72s TTFT; author also claims 130–110/s at start falling to ~30/s after 2B tokens ($6/week pass, 4 days left) — conflicts with the table's effective figures; screenshots (Lite, model labelled DeepSeek V4.1 Flash): 5,288 requests/30d, 99.7% success (18 errors), P95 latency 62,002 ms, P95 TTFT 17,697 ms; source: https://www.reddit.com/r/opencode/comments/1yy0fzd/tried_unlimited_token_pass_not_again/"
   },
   {
     "name": "xKiro Pro",
