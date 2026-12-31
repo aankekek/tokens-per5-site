@@ -14,7 +14,7 @@ function userReportText(plan) {
   if (!Array.isArray(plan?.userReports)) return "";
   return plan.userReports
     .map(report => report && typeof report === "object"
-      ? [report.source, report.date, report.url, report.summary, report.caveat].filter(v => typeof v === "string").join(" ")
+      ? [report.source, report.date, report.url, report.summary].filter(v => typeof v === "string").join(" ")
       : "")
     .join(" ");
 }

@@ -1916,10 +1916,10 @@
     "tokensPer5Best": -1,
     "weeklyCap": "No published token cap (no 5-hour or weekly window)",
     "rateLimit": "100 requests/min · 10M tokens/min (per account/model)",
-    "concurrentLimit": "Lite ($29): 2 agents · Plus ($59): 4 agents · Pro ($119): 8 agents · Crew ($239): 16 agents (extra slots queue)",
+    "concurrentLimit": "• Lite ($29): 2 agents (concurrent)\n• Plus ($59): 4 agents (concurrent)\n• Pro ($119): 8 agents (concurrent)\n• Crew ($239): 16 agents (concurrent)\nExtra agents run at lower priority and may wait in line",
     "tpsOfficial": "",
     "tpsLive": "",
-    "tpsReported": "15.3–27.9 tok/s effective · TTFT 3.28–18.93s",
+    "tpsReported": "30 tps after 2B tokens (user test)",
     "models": [
       "DeepSeek V4.1 Flash 1214"
     ],
@@ -1932,8 +1932,7 @@
         "source": "r/opencode",
         "date": "2026-12-31",
         "url": "https://www.reddit.com/r/opencode/comments/1yy0fzd/tried_unlimited_token_pass_not_again/",
-        "summary": "After ~1.2B tokens (Lite first-week pass), as context grew 129k→640k pure decode fell 61.3→32.5 tok/s, median TTFT rose 3.28→18.93s, effective speed fell 24.9→15.3 tok/s; fresh 15.4k session 27.9 effective.",
-        "caveat": "Author's headline claim (130–110 tok/s falling to ~30/s after 2B tokens) conflicts with the measured table's effective figures and is unverified."
+        "summary": "One user on a first-week Lite pass reported that Openscale got slower the more tokens they used. After about 1.2 billion tokens, replies took much longer to start and arrived more slowly than at first. Claimed speeds: 120 tps at first, 80 tps after 500 million tokens, 50 tps after 1 billion, 30 tps after 2 billion."
       }
     ]
   },

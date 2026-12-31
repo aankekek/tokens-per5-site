@@ -496,7 +496,6 @@ tbody tr:target { background: #e7efff; }
 .user-reports { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 18px; }
 .user-report-heading { font-size: .9375rem; font-weight: 650; color: var(--ink); margin-bottom: 8px; }
 .user-report-meta { color: var(--muted); font-size: .875rem; margin-bottom: 6px; }
-.user-report-caveat { margin-top: 8px; color: var(--muted); }
 .user-report-link { display: inline-block; margin-top: 8px; color: var(--blue); font-weight: 550; }
 .user-report-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 .speed-lines { display: grid; gap: 4px; }

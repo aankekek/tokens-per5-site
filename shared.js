@@ -304,9 +304,6 @@ function userReportsBlock(plan) {
     if (typeof report.summary === "string" && report.summary.trim()) {
       item.append(element("p", "", report.summary));
     }
-    if (typeof report.caveat === "string" && report.caveat.trim()) {
-      item.append(element("p", "user-report-caveat", "Caveat: " + report.caveat));
-    }
     let reportUrl = null;
     try {
       const parsed = new URL(typeof report.url === "string" ? report.url.trim() : "");
@@ -355,7 +352,11 @@ function planDetails(plan, { showSource = true } = {}) {
   if (rate || concurrent) {
     const lines = element("div", "rate-concurrent-lines");
     if (rate) lines.append(element("div", "rate-line", rate));
-    if (concurrent) lines.append(element("div", "rate-line", concurrent));
+    if (concurrent) {
+      for (const line of concurrent.split("\n").map(s => s.trim()).filter(Boolean)) {
+        lines.append(element("div", "rate-line", line));
+      }
+    }
     add("Rate & concurrency", lines, "detail-rate-concurrent");
   }
   const speed = speedLines(plan);
