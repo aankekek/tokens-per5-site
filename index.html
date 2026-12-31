@@ -151,6 +151,7 @@
         <span></span>
       </div>
       <ol id="bars" aria-label="Plans sorted by tokens per five dollars"></ol>
+      <p class="infinity-note" id="infinity-note">*No published token cap. API rate limits and paid agent slots apply (extra slots may queue). One Lite user reported much slower responses during heavy use — see User report. Actual tokens per $5 are unknown.</p>
       <div id="chart-empty" hidden>No plans match those filters. <button type="button" class="filter-reset" id="clear-filters">Clear filters</button></div>
     </section>
 
@@ -191,6 +192,7 @@
           <p>Ozore Basic’s disputed estimate stays at <span data-estimate="Ozore Basic">880M</span> tokens per <span class="unit-price">$5</span> for every mix. It uses an outside rate because Ozore doesn’t publish a cached input rate.</p>
           <p>We rank OpenDesign using the chart’s peak rate. The notes show how the estimates change under OpenDesign’s own example. The Ultra tiers labeled $200 and $300 are provisional.</p>
           <p>For Mistral Vibe Pro, we assume a $300 pool for DeepSeek 1017 at peak rates in Mistral’s own Vibe CLI. Third-party clients draw on a separate API allowance. We couldn’t verify access to 1214 in Vibe. Free, Max and Team show N/A.</p>
+          <p>Openscale Unlimited shows <span aria-describedby="infinity-note">∞*</span> tokens per <span class="unit-price">$5</span>. *No published token cap. API rate limits and paid agent slots apply (extra slots may queue). One Lite user reported much slower responses during heavy use — see User report. Actual tokens per $5 are unknown.</p>
           <p class="method-back"><a href="#rankings" class="back-link">Back to rankings</a></p>
         </div>
       </div>
@@ -220,6 +222,7 @@
       </div>
       <div id="plans-body" hidden>
         <p class="table-hint">Estimates are per <span class="unit-price">$5</span>. Select a plan for usage limits and notes.<span id="notes-unit" hidden> Estimates in the original notes are still per $5.</span></p>
+        <p class="infinity-note" id="infinity-note-table">*No published token cap. API rate limits and paid agent slots apply (extra slots may queue). One Lite user reported much slower responses during heavy use — see User report. Actual tokens per $5 are unknown.</p>
         <table aria-labelledby="table-heading">
           <thead><tr id="columns"></tr></thead>
           <tbody id="rows"></tbody>
@@ -241,6 +244,7 @@
         <svg class="icon" aria-hidden="true"><use href="icons.svg#chevron"/></svg>
       </div>
       <p id="plan-warning" hidden></p>
+      <p id="usage-infinity-note" class="infinity-note" hidden>*No published token cap. API rate limits and paid agent slots apply (extra slots may queue). One Lite user reported much slower responses during heavy use — see User report. Actual tokens per $5 are unknown.</p>
       <div id="usage-fields" hidden>
         <label for="used" id="used-label">Tokens used this cycle</label>
         <input id="used" type="text" inputmode="decimal" placeholder="e.g. 250000000 or 250M" autocomplete="off" aria-describedby="usage-error">
