@@ -35,7 +35,8 @@ const brands = new Map([
   ["Openscale", ["openscale", "#C026D3"]],
   ["xKiro", ["xkiro", "#0E7490"]],
   ["OMP Pass", ["omppass", "#9A3412"]],
-  ["BujuanTools", ["bujuantools", "#2A2724"]]
+  ["BujuanTools", ["bujuantools", "#2A2724"]],
+  ["OakLM", ["oaklm", "#3D9C63"]]
 ]);
 
 // Key by provider name. Values contain operator (city, country), ISO alpha-2 code
@@ -102,7 +103,8 @@ const mixRates = new Map([
   ["Synthetic", [0.003, 0.06, 0.30]],
   // UnoRouter worst case: highest listed seller's rates (research/unorouter-audit.md).
   // Its best case is special-cased below.
-  ["UnoRouter", [0.006003, 0.09, 0.299997]]
+  ["UnoRouter", [0.006003, 0.09, 0.299997]],
+  ["OakLM", [0.0015, 0.018, 0.09]]
 ]);
 
 // UnoRouter best case: measured best seller a7-supplier-id-2419-7673 (2026-12-31),
