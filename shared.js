@@ -9,8 +9,14 @@ const iconSvg = id => `<svg class="icon" aria-hidden="true"><use href="${iconSpr
 const dateFormat = new Intl.DateTimeFormat("en-US", {
   month: "short", day: "numeric", year: "numeric", timeZone: "UTC"
 });
-const date = iso => dateFormat.format(new Date(iso));
-const price = n => "$" + n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 });
+const date = iso => {
+  if (typeof iso !== "string" || !iso.trim()) return "Not stated";
+  const parsed = new Date(iso);
+  return Number.isNaN(parsed.getTime()) ? "Not stated" : dateFormat.format(parsed);
+};
+const price = n => typeof n === "number" && Number.isFinite(n)
+  ? "$" + n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 })
+  : "Not stated";
 const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
 // chartColorHex from the provider research. Keep display choices out of the CSV.
@@ -89,7 +95,12 @@ function tokens(n) {
 
 let plans = [];
 let multiplier = 1;
-const tokenEstimate = n => n === 0 ? "N/A" : n < 0 ? "∞" : tokens(n * multiplier);
+// ∞* means no published token cap. This footnote text is shown visibly (never
+// hover-only) and is the aria-describedby target for ∞* values. Wording is
+// attributed, not asserted: rate limits/agent slots apply and one user report
+// describes slowdowns; actual tokens per $5 are unknown.
+const infinityNoteText = "*No published token cap. API rate limits and paid agent slots apply (extra slots may queue). One Lite user reported much slower responses during heavy use — see User report. Actual tokens per $5 are unknown.";
+const tokenEstimate = n => n === 0 ? "N/A" : n < 0 ? "∞*" : tokens(n * multiplier);
 
 const defaultMix = [97, 2, 1];
 // USD per million cached, fresh and output tokens. See research/cache-97-recalculation.md.
@@ -278,16 +289,58 @@ function sourceLink(plan, asButton = false) {
   return link;
 }
 
+// Structured user reports, rendered inside the collapsible facts below them.
+// All report text goes through textContent; the link is https-only.
+function userReportsBlock(plan) {
+  if (!Array.isArray(plan.userReports)) return null;
+  const reports = plan.userReports.filter(report => report && typeof report === "object");
+  if (!reports.length) return null;
+  const box = element("div", "user-reports");
+  box.append(element("h3", "user-report-heading", "User report"));
+  for (const report of reports) {
+    const item = element("div", "user-report");
+    const meta = [report.source, report.date].filter(v => typeof v === "string" && v.trim()).join(" · ");
+    if (meta) item.append(element("p", "user-report-meta", meta));
+    if (typeof report.summary === "string" && report.summary.trim()) {
+      item.append(element("p", "", report.summary));
+    }
+    if (typeof report.caveat === "string" && report.caveat.trim()) {
+      item.append(element("p", "user-report-caveat", "Caveat: " + report.caveat));
+    }
+    let reportUrl = null;
+    try {
+      const parsed = new URL(typeof report.url === "string" ? report.url.trim() : "");
+      if (parsed.protocol === "https:") reportUrl = parsed.href;
+    } catch {
+      // Malformed or non-https report URLs render no link.
+    }
+    if (reportUrl) {
+      const link = element("a", "user-report-link", "Read report");
+      link.href = reportUrl;
+      link.target = "_blank";
+      link.rel = "noopener";
+      item.append(link);
+    }
+    box.append(item);
+  }
+  return box;
+}
+
 // Keep context limits in the original catch points, with the provider's wording.
+// Order: short Catch (always visible where the facts collapse) -> collapsible
+// official facts -> user report inside that collapsible, below the facts.
 function planDetails(plan, { showSource = true } = {}) {
   const box = element("div", "plan-details");
   if (showSource) {
     const source = element("div", "detail-source");
-    source.append(element("span", "", "Last checked " + date(plan.lastChecked)), sourceLink(plan, true));
+    const checked = typeof plan.lastChecked === "string" && !Number.isNaN(Date.parse(plan.lastChecked))
+      ? "Last checked " + date(plan.lastChecked) : "Last checked not stated";
+    source.append(element("span", "", checked), sourceLink(plan, true));
     box.append(source);
   }
   const points = catchPoints(plan);
   if (points) box.append(points);
+  const facts = element("div", "official-facts");
   const list = element("dl", "plan-facts");
   function add(label, value, className = "") {
     const group = element("div", className);
@@ -296,14 +349,25 @@ function planDetails(plan, { showSource = true } = {}) {
     group.append(element("dt", "", label), content);
     list.append(group);
   }
-  add("Usage limits", plan.weeklyCap || "Not stated", "detail-cap");
+  add("Usage limits", typeof plan.weeklyCap === "string" && plan.weeklyCap.trim() ? plan.weeklyCap : "Not stated", "detail-cap");
+  const rate = typeof plan.rateLimit === "string" ? plan.rateLimit.trim() : "";
+  const concurrent = typeof plan.concurrentLimit === "string" ? plan.concurrentLimit.trim() : "";
+  if (rate || concurrent) {
+    const lines = element("div", "rate-concurrent-lines");
+    if (rate) lines.append(element("div", "rate-line", rate));
+    if (concurrent) lines.append(element("div", "rate-line", concurrent));
+    add("Rate & concurrency", lines, "detail-rate-concurrent");
+  }
   const speed = speedLines(plan);
   if (speed) add("Speed (tokens/s)", speed, "detail-speed");
-  add("Monthly price", price(plan.pricePerMonth));
-  add("Yearly discount", plan.yearlyDiscount || "None");
+  add("Monthly price", plan.pricePerMonth === undefined || plan.pricePerMonth === null ? "Not stated" : price(plan.pricePerMonth));
+  add("Yearly discount", typeof plan.yearlyDiscount === "string" && plan.yearlyDiscount ? plan.yearlyDiscount : "None");
   const location = hostLocation(plan.provider);
   if (location) add("Host location", location, "detail-location");
-  box.append(list);
+  facts.append(list);
+  const reports = userReportsBlock(plan);
+  if (reports) facts.append(reports);
+  box.append(facts);
   return box;
 }
 
@@ -386,12 +450,29 @@ function setupNavigation() {
 
 setupNavigation();
 
+// Stable CSV columns. userReports is excluded (structured narrative, rendered
+// in plan details only); missing values export as empty, never "undefined".
+const csvColumns = [
+  "name", "provider", "pricePerMonth", "tokensPer5Worst", "tokensPer5Best",
+  "weeklyCap", "rateLimit", "concurrentLimit",
+  "tpsOfficial", "tpsLive", "tpsReported", "models",
+  "yearlyDiscount", "source", "lastChecked", "notes"
+];
+
+function csvCell(plan, key) {
+  const value = plan?.[key];
+  if (value === undefined || value === null) return "";
+  if (key.startsWith("tokensPer5") && value < 0) return "Unlimited";
+  if (Array.isArray(value)) return value.filter(v => ["string", "number", "boolean"].includes(typeof v)).join(",");
+  if (typeof value === "object") return "";
+  return value;
+}
+
 function downloadCSV(source = plans) {
   if (!source.length) return;
-  const keys = Object.keys(source[0]);
+  const keys = csvColumns;
   const quote = value => '"' + String(value).replaceAll('"', '""') + '"';
-  const cell = (plan, key) => (key.startsWith("tokensPer5") && plan[key] < 0 ? "Unlimited" : plan[key]);
-  const lines = [keys, ...source.map(plan => keys.map(key => cell(plan, key)))];
+  const lines = [keys, ...source.map(plan => keys.map(key => csvCell(plan, key)))];
   const file = new Blob([lines.map(line => line.map(quote).join(",")).join("\r\n")],
     { type: "text/csv;charset=utf-8" });
   const link = document.createElement("a");

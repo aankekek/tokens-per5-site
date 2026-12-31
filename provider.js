@@ -6,10 +6,17 @@
   const pvDateFormat = typeof dateFormat !== "undefined"
     ? dateFormat
     : new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
-  const pvDate = iso => (typeof date === "function" ? date(iso) : pvDateFormat.format(new Date(iso)));
+  const pvDate = iso => {
+    if (typeof date === "function") return date(iso);
+    if (typeof iso !== "string" || !iso.trim()) return "Not stated";
+    const parsed = new Date(iso);
+    return Number.isNaN(parsed.getTime()) ? "Not stated" : pvDateFormat.format(parsed);
+  };
   const pvPrice = n => (typeof price === "function"
     ? price(n)
-    : "$" + n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }));
+    : typeof n === "number" && Number.isFinite(n)
+      ? "$" + n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 })
+      : "Not stated");
   const pvCollator = typeof collator !== "undefined"
     ? collator
     : new Intl.Collator("en", { numeric: true, sensitivity: "base" });
@@ -48,9 +55,12 @@
     const [divisor, suffix] = n >= 1e9 ? [1e9, "B"] : n >= 1e6 ? [1e6, "M"] : n >= 1e3 ? [1e3, "K"] : [1, ""];
     return Number((n / divisor).toFixed(suffix === "B" ? 3 : 2)) + suffix;
   }
+  const pvInfinityNoteText = typeof infinityNoteText === "string"
+    ? infinityNoteText
+    : "*No published token cap. API rate limits and paid agent slots apply (extra slots may queue). One Lite user reported much slower responses during heavy use — see User report. Actual tokens per $5 are unknown.";
   function pvTokenEstimate(n) {
     if (typeof tokenEstimate === "function") return tokenEstimate(n);
-    return n === 0 ? "N/A" : n < 0 ? "∞" : pvTokens(n * pvGetMultiplier());
+    return n === 0 ? "N/A" : n < 0 ? "∞*" : pvTokens(n * pvGetMultiplier());
   }
   function pvElement(tag, className = "", text = "") {
     if (typeof element === "function") return element(tag, className, text);
@@ -73,15 +83,30 @@
   }
 
   let pvAllPlans = [];
+  // Fallback mirrors csvColumns in shared.js (used only if shared.js is absent).
+  const pvCsvColumns = [
+    "name", "provider", "pricePerMonth", "tokensPer5Worst", "tokensPer5Best",
+    "weeklyCap", "rateLimit", "concurrentLimit",
+    "tpsOfficial", "tpsLive", "tpsReported", "models",
+    "yearlyDiscount", "source", "lastChecked", "notes"
+  ];
+  function pvCsvCell(plan, key) {
+    const value = plan?.[key];
+    if (value === undefined || value === null) return "";
+    if (key.startsWith("tokensPer5") && value < 0) return "Unlimited";
+    if (Array.isArray(value)) return value.filter(v => ["string", "number", "boolean"].includes(typeof v)).join(",");
+    if (typeof value === "object") return "";
+    return value;
+  }
   function pvDownloadCSV() {
     if (typeof downloadCSV === "function") {
       downloadCSV();
       return;
     }
     if (!pvAllPlans.length) return;
-    const keys = Object.keys(pvAllPlans[0]);
+    const keys = pvCsvColumns;
     const quote = value => '"' + String(value).replaceAll('"', '""') + '"';
-    const lines = [keys, ...pvAllPlans.map(plan => keys.map(key => plan[key]))];
+    const lines = [keys, ...pvAllPlans.map(plan => keys.map(key => pvCsvCell(plan, key)))];
     const file = new Blob([lines.map(line => line.map(quote).join(",")).join("\r\n")], {
       type: "text/csv;charset=utf-8"
     });
@@ -145,7 +170,7 @@
     "Token Harbor": "Token Harbor releases its 4-week allowance in four 7-day windows at a temporary 2× promotional rate for DeepSeek 1214.",
     "Vercel": "Vercel Token Pass bills per team at flat DeepSeek off-peak list rates, with zero data retention (ZDR) included.",
     "UnoRouter": "Subscription credit is delivered weekly and expires weekly with no carryover (no rollover); seller prices fluctuate, so tokens per $5 can change. Best-price seller (UnoRouter official, 2026-12-31): a7-supplier-id-2203-7483 at $0.008/M input / $0.03/M output / $0.0005/M cached, cache hit 4.88%. Best-cache-hit seller: a7-supplier-id-2419-7673 at $0.01/M input / $0.04/M output / $0.0008/M cached, cache hit 92.20%. Best case across all sellers on their own officially published cache hits: ~3.94B tokens/$5 on Lite (~5.26B on Starter-Max).",
-    "Openscale": "Unlimited tiers are Lite $29/month: 2 agents (concurrent), Plus $59/month: 4 agents (concurrent), Pro $119/month: 8 agents (concurrent), and Crew $239/month: 16 agents (concurrent), all on DeepSeek V4.1 Flash with no token limit.",
+    "Openscale": "Openscale Unlimited has no published token cap; its paid tiers differ in concurrent agents, and API rate limits apply.",
     "xKiro": "Paid plans include DeepSeek V4.1 Flash 1214; usage limits reset every 5 hours, 7 days and month.",
     "OMP Pass": "One shared usage pool across four models; headline rates require 3 months prepaid.",
     "OakLM": "Three 30-day plans (Forest $19, Canopy $49, Summit $99) add a 15% usage budget ($21.85/$56.35/$113.85) spent at OakLM's flat 24/7 rates, expiring at term end with no rollover and no 5-hour or weekly window. Prepaid credit from $5 never expires and is not a subscription (not charted). OakLM stores no prompts/responses, but upstream providers/resellers may retain content (no ZDR); Canopy/Summit Promo spare-capacity gift is outside the plan budget and excluded."
@@ -165,7 +190,6 @@
     "Mistral Vibe Free": "No numeric token or dollar allowance published for DeepSeek 1214.",
     "Mistral Vibe Team": "No numeric allowance published; DeepSeek 1214 is not listed for Vibe.",
     "Mistral Vibe Max": "Docs say 5× Pro with no verified dollar base or listed DeepSeek 1214 allowance.",
-    "Openscale Unlimited": "Unlimited tokens, no finite tokens-per-$5 estimate.",
     "xKiro Free": "Free plan excludes DeepSeek V4.1 Flash 1214 (Premium)."
   };
 
@@ -477,7 +501,14 @@
 
       estRow.append(worstPair, bestPair);
 
-      if (isNA && NA_REASONS[plan.name]) {
+      if (plan.tokensPer5Best < 0) {
+        const noteId = frag + "-infinity-note";
+        const note = pvElement("p", "infinity-note estimate-note", pvInfinityNoteText);
+        note.id = noteId;
+        worstVal.setAttribute("aria-describedby", noteId);
+        bestVal.setAttribute("aria-describedby", noteId);
+        estRow.append(note);
+      } else if (isNA && NA_REASONS[plan.name]) {
         estRow.append(pvElement("span", "estimate-note", NA_REASONS[plan.name]));
       } else if (plan.name === "Mistral Vibe Pro") {
         estRow.append(pvElement("span", "estimate-note", "Assumes $300 Vibe pool for DeepSeek 1017; requires Mistral's own Vibe CLI/harness."));
@@ -504,7 +535,7 @@
       // Only collapse the facts. The catch stays in the same place in both states.
       const panelContent = planDetails(plan, { showSource: false });
       panelContent.classList.add("tier-details");
-      const details = panelContent.querySelector(".plan-facts");
+      const details = panelContent.querySelector(".official-facts") || panelContent.querySelector(".plan-facts");
       details.id = detailsId;
       details.hidden = true;
       bindEscape(limitsBtn, panelContent);

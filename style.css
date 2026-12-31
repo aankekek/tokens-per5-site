@@ -474,15 +474,31 @@ tbody tr:target { background: #e7efff; }
 .catch-label { display: inline-block; margin-right: 11px; font-size: .875rem; font-weight: 700; color: #854608; }
 .plan-facts { display: grid; gap: 20px 32px; grid-template-columns: repeat(6,minmax(0,1fr)); margin-top: 22px; }
 .plan-facts > div { grid-column: span 3; }
+/* Explicit spans by class, not sibling position, so rate/concurrent rows fit. */
+.plan-facts .detail-cap { grid-column: 1 / -1; }
+.plan-facts .detail-rate-concurrent { grid-column: span 3; }
 @media (min-width: 801px) {
-  .plan-facts:has(.detail-location) > div:not(.detail-cap,.detail-speed) { grid-column: span 2; }
+  .plan-facts:has(.detail-speed) .detail-cap { grid-column: span 3; }
+  .plan-facts:has(.detail-location) > div:not(.detail-cap,.detail-speed,.detail-rate-concurrent) { grid-column: span 2; }
 }
-.plan-facts .detail-cap:not(:has(+ .detail-speed)) { grid-column: 1 / -1; }
 .plan-facts dt { font-size: .875rem; color: var(--ink); font-weight: 650; margin-bottom: 4px; }
 .detail-source { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; font-size: .875rem; color: var(--muted); }
 .source-link.control { display: inline-flex; gap: 5px; font-weight: 600; border-color: #bfd1f3; }
 .source-link.control:hover { border-color: #95afe0; background: #f1f6ff; text-decoration: none; }
 .hosting { color: var(--muted); font-size: .875rem; }
+/* ∞* footnote: visible text, also the aria-describedby target for ∞* values. */
+.infinity-note { color: #52617a; font-size: .875rem; line-height: 1.55; }
+#infinity-note { margin: 0 var(--pad) 18px; }
+#infinity-note-table { margin: 0 var(--pad) 16px; }
+#usage-infinity-note { margin-top: 8px; color: #52617a; font-size: .875rem; }
+.rate-line + .rate-line { margin-top: 6px; }
+/* User report, inside the collapsible facts and below them. */
+.user-reports { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 18px; }
+.user-report-heading { font-size: .9375rem; font-weight: 650; color: var(--ink); margin-bottom: 8px; }
+.user-report-meta { color: var(--muted); font-size: .875rem; margin-bottom: 6px; }
+.user-report-caveat { margin-top: 8px; color: var(--muted); }
+.user-report-link { display: inline-block; margin-top: 8px; color: var(--blue); font-weight: 550; }
+.user-report-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 .speed-lines { display: grid; gap: 4px; }
 .speed-line { display: flex; gap: 8px; align-items: baseline; }
 .speed-label { flex: none; min-width: 68px; color: var(--muted); font-weight: 550; font-size: .875rem; }
@@ -614,10 +630,8 @@ footer a { gap: 6px; white-space: nowrap; font-weight: 500; }
   .explanation { grid-template-columns: 1fr; }
   .art { width: 76vw; left: 41%; }
   .plan-facts { gap: 15px; grid-template-columns: repeat(2,minmax(0,1fr)); grid-auto-flow: dense; }
-  .plan-facts > div { grid-column: 1; }
-  .plan-facts > div:last-child { grid-column: 2; }
-  .plan-facts .detail-location { grid-row: span 2; }
-  .plan-facts :is(.detail-cap,.detail-speed) { grid-column: 1 / -1; }
+  .plan-facts > div { grid-column: span 1; }
+  .plan-facts :is(.detail-cap,.detail-speed,.detail-rate-concurrent,.detail-location) { grid-column: 1 / -1; }
 }
 @media (max-width: 740px) {
   .chart .toolbar { display: grid; grid-template-columns: 1fr auto; gap: 10px 6px; }

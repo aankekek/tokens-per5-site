@@ -105,6 +105,11 @@
 .limits-toggle[aria-expanded="true"] .icon { transform: rotate(180deg); }
 .tier-details { grid-column: 1 / -1; }
 .tier-details .plan-facts { border-top: 1px solid var(--line); padding-top: 20px; }
+/* Rate & concurrency shares the facts grid; explicit span, no sibling assumptions. */
+.tier-details .detail-rate-concurrent { grid-column: span 3; }
+@media (max-width: 800px) {
+  .tier-details .detail-rate-concurrent { grid-column: 1 / -1; }
+}
 .tier-checked { color: var(--muted); font-size: .875rem; margin-top: 4px; }
 .provider-foot-nav { padding-block: 20px; text-align: center; border-bottom: 1px solid var(--line); }
 

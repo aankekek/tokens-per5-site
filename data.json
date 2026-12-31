@@ -6,6 +6,8 @@
     "tokensPer5Worst": 7500000000.0,
     "tokensPer5Best": 7500000000.0,
     "weeklyCap": "1B tokens/day, resets 00:00 UTC, no rollover (30B tokens per 30 days max)",
+    "rateLimit": "40 requests/min",
+    "concurrentLimit": "30 requests (concurrent)",
     "tpsOfficial": "",
     "tpsLive": "~149 tokens/s · ~8s median time to first token (TTFT, Dec 28)",
     "tpsReported": "",
@@ -16,7 +18,7 @@
     "yearlyDiscount": "None",
     "source": "https://100milionseek.top/pricing#passes",
     "lastChecked": "2026-12-28",
-    "notes": "Crypto-only $20 (card $25, PayPal $26.49); unused daily allowance expires (no rollover); no zero data retention (ZDR) — logs kept 90 days, used for training; 198K-token context window; 40 requests/min · 30 requests (concurrent); no cache hit rate report available"
+    "notes": "Crypto-only $20 (card $25, PayPal $26.49); unused daily allowance expires (no rollover); no zero data retention (ZDR) — logs kept 90 days, used for training; 198K-token context window; no cache hit rate report available"
   },
   {
     "name": "100millionseek Builder",
@@ -25,6 +27,8 @@
     "tokensPer5Worst": 6670000000.0,
     "tokensPer5Best": 6670000000.0,
     "weeklyCap": "400M tokens/day, resets 00:00 UTC, no rollover (12B tokens per 30 days max)",
+    "rateLimit": "20 requests/min",
+    "concurrentLimit": "15 requests (concurrent)",
     "tpsOfficial": "",
     "tpsLive": "~149 tokens/s · ~8s median time to first token (TTFT, Dec 28)",
     "tpsReported": "",
@@ -35,7 +39,7 @@
     "yearlyDiscount": "None",
     "source": "https://100milionseek.top/pricing#passes",
     "lastChecked": "2026-12-28",
-    "notes": "Crypto-only $9 (card $11, PayPal $11.89); unused daily allowance expires (no rollover); no zero data retention (ZDR) — logs kept 90 days, used for training; 198K-token context window; 20 requests/min · 15 requests (concurrent); no cache hit rate report available"
+    "notes": "Crypto-only $9 (card $11, PayPal $11.89); unused daily allowance expires (no rollover); no zero data retention (ZDR) — logs kept 90 days, used for training; 198K-token context window; no cache hit rate report available"
   },
   {
     "name": "100millionseek Starter",
@@ -44,6 +48,8 @@
     "tokensPer5Worst": 6000000000.0,
     "tokensPer5Best": 6000000000.0,
     "weeklyCap": "200M tokens/day, resets 00:00 UTC, no rollover (6B tokens per 30 days max)",
+    "rateLimit": "10 requests/min",
+    "concurrentLimit": "7 requests (concurrent)",
     "tpsOfficial": "",
     "tpsLive": "~149 tokens/s · ~8s median time to first token (TTFT, Dec 28)",
     "tpsReported": "",
@@ -54,7 +60,7 @@
     "yearlyDiscount": "None",
     "source": "https://100milionseek.top/pricing#passes",
     "lastChecked": "2026-12-28",
-    "notes": "Crypto-only $5 (card $7, PayPal $7.69); unused daily allowance expires (no rollover); no zero data retention (ZDR) — logs kept 90 days, used for training; 198K-token context window; 10 requests/min · 7 requests (concurrent); no cache hit rate report available"
+    "notes": "Crypto-only $5 (card $7, PayPal $7.69); unused daily allowance expires (no rollover); no zero data retention (ZDR) — logs kept 90 days, used for training; 198K-token context window; no cache hit rate report available"
   },
   {
     "name": "RouterPlus Pass Max",
@@ -63,6 +69,8 @@
     "tokensPer5Worst": 6297000000,
     "tokensPer5Best": 6297000000,
     "weeklyCap": "$1,500/month at DeepSeek peak rates, no rollover; first 24 hours capped at 20% ($300)",
+    "rateLimit": "300 requests/min · 30M tokens/min",
+    "concurrentLimit": "20 requests (concurrent); requests over the concurrent limit wait up to 5s then 429",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "~100–146 tokens/s (user reports)",
@@ -72,7 +80,7 @@
     "yearlyDiscount": "None",
     "source": "https://app.routerplus.com/pass",
     "lastChecked": "2026-12-28",
-    "notes": "Peak rates 24/7, no off-peak; batch/server tools use credit, not Pass; zero data retention (ZDR) on; FP8/FP4; 20 requests (concurrent) · 300 requests/min; users report 93% to >99% cache hit rate"
+    "notes": "Peak rates 24/7, no off-peak; batch/server tools use credit, not Pass; zero data retention (ZDR) on; FP8/FP4; users report 93% to >99% cache hit rate"
   },
   {
     "name": "RouterPlus Pass Plus",
@@ -81,6 +89,8 @@
     "tokensPer5Worst": 5458000000,
     "tokensPer5Best": 5458000000,
     "weeklyCap": "$260/month at DeepSeek peak rates, no rollover; first 24 hours capped at 20% ($52)",
+    "rateLimit": "120 requests/min · 12M tokens/min",
+    "concurrentLimit": "10 requests (concurrent); requests over the concurrent limit wait up to 5s then 429",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "~100–146 tokens/s (user reports)",
@@ -90,7 +100,7 @@
     "yearlyDiscount": "None",
     "source": "https://app.routerplus.com/pass",
     "lastChecked": "2026-12-28",
-    "notes": "Peak rates 24/7, no off-peak; batch/server tools use credit, not Pass; zero data retention (ZDR) on; FP8/FP4; $10 plan signups paused (waitlist); 10 requests (concurrent) · 120 requests/min; users report 93% to >99% cache hit rate"
+    "notes": "Peak rates 24/7, no off-peak; batch/server tools use credit, not Pass; zero data retention (ZDR) on; FP8/FP4; $10 plan signups paused (waitlist); users report 93% to >99% cache hit rate"
   },
   {
     "name": "RouterPlus Pass",
@@ -99,6 +109,8 @@
     "tokensPer5Worst": 5248000000,
     "tokensPer5Best": 5248000000,
     "weeklyCap": "$125/month at DeepSeek peak rates, no rollover; first 24 hours capped at 20% ($25)",
+    "rateLimit": "60 requests/min · 6M tokens/min",
+    "concurrentLimit": "5 requests (concurrent); requests over the concurrent limit wait up to 5s then 429",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "~100–146 tokens/s (user reports)",
@@ -108,7 +120,7 @@
     "yearlyDiscount": "None",
     "source": "https://app.routerplus.com/pass",
     "lastChecked": "2026-12-28",
-    "notes": "Peak rates 24/7, no off-peak; batch/server tools use credit, not Pass; zero data retention (ZDR) on; FP8/FP4; $5 plan signups paused (waitlist); 5 requests (concurrent) · 60 requests/min; users report 93% to >99% cache hit rate"
+    "notes": "Peak rates 24/7, no off-peak; batch/server tools use credit, not Pass; zero data retention (ZDR) on; FP8/FP4; $5 plan signups paused (waitlist); users report 93% to >99% cache hit rate"
   },
   {
     "name": "Vercel Token Pass",
@@ -117,6 +129,8 @@
     "tokensPer5Worst": 4198000000,
     "tokensPer5Best": 4198000000,
     "weeklyCap": "$50/month shared allowance (9 models, off-peak rates), no rollover; 20% per fixed 5-hour window ($10)",
+    "rateLimit": "",
+    "concurrentLimit": "",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "194–209 tokens/s · 1.1–1.6s time to first token (TTFT; user report)",
@@ -142,7 +156,9 @@
     "pricePerMonth": 14.99,
     "tokensPer5Worst": 4201000000,
     "tokensPer5Best": 4201000000,
-    "weeklyCap": "Monthly Vibe and API allowances, amounts not published; weekly Vibe limit; pay-as-you-go optional",
+    "weeklyCap": "Monthly Vibe and API allowances, amounts not published; weekly Vibe limit",
+    "rateLimit": "",
+    "concurrentLimit": "",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "",
@@ -153,7 +169,7 @@
     "yearlyDiscount": "20% (annual)",
     "source": "https://mistral.ai/pricing/",
     "lastChecked": "2026-12-28",
-    "notes": "Assumes $300 Vibe pool for DeepSeek 1017 (not 1214); Vibe CLI/harness only; no numeric allowance published; users report 92–95% cache hit rate"
+    "notes": "Assumes $300 Vibe pool for DeepSeek 1017 (not 1214); Vibe CLI/harness only; no numeric allowance published; users report 92–95% cache hit rate; pay-as-you-go optional"
   },
   {
     "name": "DeepRelay Base",
@@ -162,6 +178,8 @@
     "tokensPer5Worst": 2550000000.0,
     "tokensPer5Best": 2550000000.0,
     "weeklyCap": "500M input + 50M output tokens/month (separate buckets); weekly limit 125M input / 12.5M output tokens; past limit continues at pay-as-you-go rates",
+    "rateLimit": "100 req/s + 200 burst (default per-key limit; 300 requests in any one-second window)",
+    "concurrentLimit": "",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "",
@@ -185,6 +203,8 @@
     "tokensPer5Worst": 2530000000.0,
     "tokensPer5Best": 2530000000.0,
     "weeklyCap": "2.5B input + 250M output tokens/month (separate buckets); weekly limit 625M input / 62.5M output tokens; past limit continues at pay-as-you-go rates",
+    "rateLimit": "100 req/s + 200 burst (default per-key limit; 300 requests in any one-second window)",
+    "concurrentLimit": "",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "",
@@ -208,6 +228,8 @@
     "tokensPer5Worst": 2939000000,
     "tokensPer5Best": 2939000000,
     "weeklyCap": "$140/month DeepSeek usage at full limit; $30 per 7 days & $10 per 5 hours; no rollover",
+    "rateLimit": "",
+    "concurrentLimit": "10 tasks (concurrent)",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "300–400 tokens/s (user report)",
@@ -234,7 +256,7 @@
     "yearlyDiscount": "30% off 1st year ($84/year)",
     "source": "https://open-design.ai/pricing/?interval=monthly#tier-title-go",
     "lastChecked": "2026-12-28",
-    "notes": "$140 is $60 shared pool ÷ 0.42× ('$220' headline is Eco, not 1214); hosted credits only — BYOK (bring your own API key) separate; zero data retention (ZDR) claimed; 10 tasks (concurrent)"
+    "notes": "$140 is $60 shared pool ÷ 0.42× ('$220' headline is Eco, not 1214); hosted credits only — BYOK (bring your own API key) separate; zero data retention (ZDR) claimed"
   },
   {
     "name": "Experiential Pro",
@@ -243,6 +265,8 @@
     "tokensPer5Worst": 2204000000,
     "tokensPer5Best": 2204000000,
     "weeklyCap": "700 credits/day ($7 catalog value), resets 00:00 UTC, no rollover; +1,000 credits/month",
+    "rateLimit": "1,000 requests/min · 10M tokens/min (organization-wide platform-funded traffic)",
+    "concurrentLimit": "",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "",
@@ -258,7 +282,7 @@
     "yearlyDiscount": "16.7% ($200/year)",
     "source": "https://www.experientiallabs.ai/pricing#plans",
     "lastChecked": "2026-12-28",
-    "notes": "DeepSeek 'free' only inside daily allowance; uncensored models count 2×; prompt capture (prompt logging) on by default — Pro can require zero data retention (ZDR); 1,000 requests/min"
+    "notes": "DeepSeek 'free' only inside daily allowance; uncensored models count 2×; prompt capture (prompt logging) on by default — Pro can require zero data retention (ZDR)"
   },
   {
     "name": "Token Harbor Agent",
@@ -266,7 +290,9 @@
     "pricePerMonth": 1.99,
     "tokensPer5Worst": 2110000000,
     "tokensPer5Best": 4219000000,
-    "weeklyCap": "$10/month included usage (allowance), released $2.50 every 7 days, no rollover; no requests/min limit",
+    "weeklyCap": "$10/month included usage (allowance), released $2.50 every 7 days, no rollover",
+    "rateLimit": "No requests/min or requests/hour limit",
+    "concurrentLimit": "No limit on concurrent requests",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "",
@@ -299,6 +325,8 @@
     "tokensPer5Worst": 2110000000,
     "tokensPer5Best": 4219000000,
     "weeklyCap": "$200/month API-value allowance; 10% per 5 hours & 25% per 7 days (fixed blocks); no rollover",
+    "rateLimit": "300 requests/min · 140,000 req/5h",
+    "concurrentLimit": "12 requests (concurrent); 20 on Annual",
     "tpsOfficial": "Up to 200+ tokens/s (marketing)",
     "tpsLive": "",
     "tpsReported": "50–60 tokens/s at times, sometimes near Vercel speed (user reports)",
@@ -332,7 +360,7 @@
     "yearlyDiscount": "17% (annual)",
     "source": "https://openkodo.ai/pricing",
     "lastChecked": "2026-12-28",
-    "notes": "Vendor list-price budget (allowance), not raw tokens; full allowance takes ≥21 days; 2× weekday peak rates; Fast gives 4× fewer tokens/$5; 300 requests/min · 12 requests (concurrent); users report ~96–99% cache hit rate (text coding)"
+    "notes": "Vendor list-price budget (allowance), not raw tokens; full allowance takes ≥21 days; 2× weekday peak rates; Fast gives 4× fewer tokens/$5; users report ~96–99% cache hit rate (text coding)"
   },
   {
     "name": "OpenCode Go",
@@ -341,6 +369,8 @@
     "tokensPer5Worst": 2099000000,
     "tokensPer5Best": 4198000000,
     "weeklyCap": "$100/month API-value credits, shared across 34 models; 20% per 5 hours, 50% per week; no rollover",
+    "rateLimit": "",
+    "concurrentLimit": "",
     "tpsOfficial": "",
     "tpsLive": "~230 tokens/s (Dec 28)",
     "tpsReported": "114 tokens/s (user report)",
@@ -376,6 +406,8 @@
     "tokensPer5Worst": 2099000000,
     "tokensPer5Best": 2099000000,
     "weeklyCap": "$100/month shared allowance (9 models, off-peak rates), no rollover; no 5-hour window",
+    "rateLimit": "",
+    "concurrentLimit": "",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "194–209 tokens/s · 1.1–1.6s time to first token (TTFT; user report)",
@@ -402,6 +434,8 @@
     "tokensPer5Worst": 2099000000,
     "tokensPer5Best": 4198000000,
     "weeklyCap": "$100/month shared credit pool; $20 per rolling 5 hours, $50 per rolling 7 days; no rollover",
+    "rateLimit": "",
+    "concurrentLimit": "",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "",
@@ -507,7 +541,9 @@
     "pricePerMonth": 8,
     "tokensPer5Worst": 2099000000,
     "tokensPer5Best": 2099000000,
-    "weeklyCap": "$40/month open-model credits, no rollover; unpublished 5-hour session limit; opt-in pay-as-you-go overage",
+    "weeklyCap": "$40/month open-model credits, no rollover; unpublished 5-hour session limit",
+    "rateLimit": "",
+    "concurrentLimit": "",
     "tpsOfficial": "Ultra-fast: 1,000–1,300 tokens/s (marketing)",
     "tpsLive": "",
     "tpsReported": "Ultra-fast: >600 tokens/s (user report)",
@@ -532,7 +568,7 @@
     "yearlyDiscount": "None",
     "source": "https://docs.fireworks.ai/nexus/plans#for-individuals",
     "lastChecked": "2026-12-28",
-    "notes": "Shared across all Auto-routed models; chart assumes pinned Standard 1214 — Ultra-fast costs 2.5× (~0.84B tokens/$5); zero data retention (ZDR) on by default"
+    "notes": "Shared across all Auto-routed models; chart assumes pinned Standard 1214 — Ultra-fast costs 2.5× (~0.84B tokens/$5); zero data retention (ZDR) on by default; opt-in pay-as-you-go overage"
   },
   {
     "name": "OpenDesign Go Plus",
@@ -541,6 +577,8 @@
     "tokensPer5Worst": 1994000000,
     "tokensPer5Best": 1994000000,
     "weeklyCap": "$190/month DeepSeek usage at full limit; $40 per 7-day window; no rollover",
+    "rateLimit": "",
+    "concurrentLimit": "20 tasks (concurrent)",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "300–400 tokens/s (user report)",
@@ -607,7 +645,7 @@
     "yearlyDiscount": "30% off 1st year ($168/year)",
     "source": "https://open-design.ai/pricing/?interval=monthly#tier-title-plus",
     "lastChecked": "2026-12-28",
-    "notes": "$190 is $80 shared pool ÷ 0.42×; hosted credits only — BYOK (bring your own API key) separate; zero data retention (ZDR) claimed; 20 tasks (concurrent)"
+    "notes": "$190 is $80 shared pool ÷ 0.42×; hosted credits only — BYOK (bring your own API key) separate; zero data retention (ZDR) claimed"
   },
   {
     "name": "OpenKodo Lite",
@@ -616,6 +654,8 @@
     "tokensPer5Worst": 1714000000,
     "tokensPer5Best": 3427000000,
     "weeklyCap": "$40/month API-value allowance; 10% per 5 hours & 25% per 7 days (fixed blocks); no rollover",
+    "rateLimit": "60 requests/min · 30,000 req/5h",
+    "concurrentLimit": "3 requests (concurrent); 5 on Annual",
     "tpsOfficial": "Up to 200+ tokens/s (marketing)",
     "tpsLive": "",
     "tpsReported": "50–60 tokens/s at times, sometimes near Vercel speed (user reports)",
@@ -635,7 +675,7 @@
     "yearlyDiscount": "17% (annual)",
     "source": "https://openkodo.ai/pricing",
     "lastChecked": "2026-12-28",
-    "notes": "Vendor list-price budget (allowance), not raw tokens; full allowance takes ≥21 days; 2× weekday peak rates; Fast gives 4× fewer tokens/$5; 60 requests/min · 3 requests (concurrent); users report ~96–99% cache hit rate (text coding)"
+    "notes": "Vendor list-price budget (allowance), not raw tokens; full allowance takes ≥21 days; 2× weekday peak rates; Fast gives 4× fewer tokens/$5; users report ~96–99% cache hit rate (text coding)"
   },
   {
     "name": "Token Harbor Office",
@@ -643,7 +683,9 @@
     "pricePerMonth": 9.99,
     "tokensPer5Worst": 1471000000,
     "tokensPer5Best": 2942000000,
-    "weeklyCap": "$35/month included usage (allowance), released $8.75 every 7 days, no rollover; no requests/min limit",
+    "weeklyCap": "$35/month included usage (allowance), released $8.75 every 7 days, no rollover",
+    "rateLimit": "No requests/min or requests/hour limit",
+    "concurrentLimit": "No limit on concurrent requests",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "",
@@ -692,6 +734,8 @@
     "tokensPer5Worst": 880000000,
     "tokensPer5Best": 880000000,
     "weeklyCap": "$20/month credits (2× subscription fee), expire monthly, no rollover; top-up credits never expire",
+    "rateLimit": "",
+    "concurrentLimit": "",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "",
@@ -793,6 +837,8 @@
     "tokensPer5Worst": 1050000000,
     "tokensPer5Best": 2099000000,
     "weeklyCap": "$200/month API-value credits, shared across 34 models; 20% per 5 hours, 50% per week; no rollover",
+    "rateLimit": "",
+    "concurrentLimit": "",
     "tpsOfficial": "",
     "tpsLive": "~230 tokens/s (Dec 28)",
     "tpsReported": "114 tokens/s (user report)",
@@ -828,6 +874,8 @@
     "tokensPer5Worst": 892000000,
     "tokensPer5Best": 892000000,
     "weeklyCap": "$425/month DeepSeek usage at full limit; $90 per 7-day window; no rollover",
+    "rateLimit": "",
+    "concurrentLimit": "30 tasks (concurrent)",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "300–400 tokens/s (user report)",
@@ -902,7 +950,7 @@
     "yearlyDiscount": "30% off 1st year ($840/year)",
     "source": "https://open-design.ai/pricing/?interval=monthly#tier-title-pro",
     "lastChecked": "2026-12-28",
-    "notes": "$425 is $180 shared pool ÷ 0.42×; hosted credits only — BYOK (bring your own API key) separate; zero data retention (ZDR) claimed; 30 tasks (concurrent)"
+    "notes": "$425 is $180 shared pool ÷ 0.42×; hosted credits only — BYOK (bring your own API key) separate; zero data retention (ZDR) claimed"
   },
   {
     "name": "OpenDesign Go Ultra ($400)",
@@ -911,6 +959,8 @@
     "tokensPer5Worst": 799000000,
     "tokensPer5Best": 799000000,
     "weeklyCap": "$3,805/month DeepSeek usage at full limit; no rollover",
+    "rateLimit": "500 requests/min",
+    "concurrentLimit": "100 tasks (concurrent)",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "300–400 tokens/s (user report)",
@@ -985,7 +1035,7 @@
     "yearlyDiscount": "60% off 1st year sale ($4,800/year)",
     "source": "https://open-design.ai/pricing/?interval=monthly#tier-title-ultra",
     "lastChecked": "2026-12-28",
-    "notes": "$3,805 is $1,600 shared pool ÷ 0.42×; $400 label is annual-equivalent/month (regular $1,000/month); hosted credits only — BYOK (bring your own API key) separate; zero data retention (ZDR) claimed; 100 tasks (concurrent)"
+    "notes": "$3,805 is $1,600 shared pool ÷ 0.42×; $400 label is annual-equivalent/month (regular $1,000/month); hosted credits only — BYOK (bring your own API key) separate; zero data retention (ZDR) claimed"
   },
   {
     "name": "Token Harbor Frontier",
@@ -993,7 +1043,9 @@
     "pricePerMonth": 99,
     "tokensPer5Worst": 763000000,
     "tokensPer5Best": 1527000000,
-    "weeklyCap": "$180/month included usage (allowance), released $45 every 7 days, no rollover; no requests/min limit",
+    "weeklyCap": "$180/month included usage (allowance), released $45 every 7 days, no rollover",
+    "rateLimit": "No requests/min or requests/hour limit",
+    "concurrentLimit": "No limit on concurrent requests",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "",
@@ -1057,6 +1109,8 @@
     "tokensPer5Worst": 745000000,
     "tokensPer5Best": 745000000,
     "weeklyCap": "$710/month DeepSeek usage at full limit; $150 per 7-day window; no rollover",
+    "rateLimit": "",
+    "concurrentLimit": "50 tasks (concurrent)",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "300–400 tokens/s (user report)",
@@ -1131,7 +1185,7 @@
     "yearlyDiscount": "30% off 1st year ($1,680/year)",
     "source": "https://open-design.ai/pricing/?interval=monthly#tier-title-max",
     "lastChecked": "2026-12-28",
-    "notes": "$710 is $300 shared pool ÷ 0.42×; hosted credits only — BYOK (bring your own API key) separate; zero data retention (ZDR) claimed; 50 tasks (concurrent)"
+    "notes": "$710 is $300 shared pool ÷ 0.42×; hosted credits only — BYOK (bring your own API key) separate; zero data retention (ZDR) claimed"
   },
   {
     "name": "OpenDesign Go Ultra ($300)",
@@ -1140,6 +1194,8 @@
     "tokensPer5Worst": 746000000,
     "tokensPer5Best": 746000000,
     "weeklyCap": "$2,665/month DeepSeek usage at full limit; no rollover",
+    "rateLimit": "350 requests/min",
+    "concurrentLimit": "80 tasks (concurrent)",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "300–400 tokens/s (user report)",
@@ -1214,7 +1270,7 @@
     "yearlyDiscount": "60% off 1st year sale ($3,600/year)",
     "source": "https://open-design.ai/pricing/?interval=monthly#tier-title-ultra",
     "lastChecked": "2026-12-28",
-    "notes": "PROVISIONAL: monthly usage figure unverified; $300 label is annual-equivalent/month (regular $750/month); hosted credits only — BYOK (bring your own API key) separate; zero data retention (ZDR) claimed; 80 tasks (concurrent)"
+    "notes": "PROVISIONAL: monthly usage figure unverified; $300 label is annual-equivalent/month (regular $750/month); hosted credits only — BYOK (bring your own API key) separate; zero data retention (ZDR) claimed"
   },
   {
     "name": "OpenDesign Go Ultra ($200)",
@@ -1223,6 +1279,8 @@
     "tokensPer5Worst": 665000000,
     "tokensPer5Best": 665000000,
     "weeklyCap": "$1,585/month DeepSeek usage at full limit; no rollover",
+    "rateLimit": "200 requests/min",
+    "concurrentLimit": "60 tasks (concurrent)",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "300–400 tokens/s (user report)",
@@ -1297,7 +1355,7 @@
     "yearlyDiscount": "60% off 1st year sale ($2,400/year)",
     "source": "https://open-design.ai/pricing/?interval=monthly#tier-title-ultra",
     "lastChecked": "2026-12-28",
-    "notes": "PROVISIONAL: monthly usage figure unverified; $200 label is annual-equivalent/month (regular $500/month); hosted credits only — BYOK (bring your own API key) separate; zero data retention (ZDR) claimed; 60 tasks (concurrent)"
+    "notes": "PROVISIONAL: monthly usage figure unverified; $200 label is annual-equivalent/month (regular $500/month); hosted credits only — BYOK (bring your own API key) separate; zero data retention (ZDR) claimed"
   },
   {
     "name": "Ollama Pro",
@@ -1306,6 +1364,8 @@
     "tokensPer5Worst": 630000000,
     "tokensPer5Best": 1259000000,
     "weeklyCap": "$60/month usage credits, expire monthly, no rollover; purchased credits expire in 1 year",
+    "rateLimit": "",
+    "concurrentLimit": "3 requests (concurrent); excess queued until the queue is full, then rejected",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "",
@@ -1344,7 +1404,7 @@
     "yearlyDiscount": "16.7% ($200/year)",
     "source": "https://ollama.com/pricing#pro",
     "lastChecked": "2026-12-28",
-    "notes": "Only $15 of usage per $5 spent; halves at weekday peak rates (12:00–18:00 UTC); zero data retention (ZDR) on by default; 3 requests (concurrent)"
+    "notes": "Only $15 of usage per $5 spent; halves at weekday peak rates (12:00–18:00 UTC); zero data retention (ZDR) on by default"
   },
   {
     "name": "Synthetic Go",
@@ -1353,6 +1413,8 @@
     "tokensPer5Worst": 703000000,
     "tokensPer5Best": 703000000,
     "weeklyCap": "$2.10/week credit quota (allowance; ~811M tokens/month at 90/9/1 mix); regenerates to full weekly limit",
+    "rateLimit": "",
+    "concurrentLimit": "",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "",
@@ -1380,6 +1442,8 @@
     "tokensPer5Worst": 110000000,
     "tokensPer5Best": 110000000,
     "weeklyCap": "60M input tokens/week (cached input counts in full; output tokens free), resets Monday 00:00 UTC",
+    "rateLimit": "60 requests/min",
+    "concurrentLimit": "16 in-flight requests",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "",
@@ -1674,7 +1738,7 @@
     "yearlyDiscount": "None",
     "source": "https://nano-gpt.com/pricing#pricing-pro-details",
     "lastChecked": "2026-12-28",
-    "notes": "Only ~0.11B tokens/$5; personal, non-commercial use only; no upstream provider pinning on Pro; Auto routing may use non-ZDR routes — opt in to zero data retention (ZDR) only; 60 requests/min"
+    "notes": "Only ~0.11B tokens/$5; personal, non-commercial use only; no upstream provider pinning on Pro; Auto routing may use non-ZDR routes — opt in to zero data retention (ZDR) only"
   },
   {
     "name": "Mistral Vibe Free",
@@ -1683,6 +1747,8 @@
     "tokensPer5Worst": 0,
     "tokensPer5Best": 0,
     "weeklyCap": "Monthly Vibe allowance, amount not published; no API allowance (HTTP 402 without pay-as-you-go)",
+    "rateLimit": "",
+    "concurrentLimit": "",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "",
@@ -1702,6 +1768,8 @@
     "tokensPer5Worst": 0,
     "tokensPer5Best": 0,
     "weeklyCap": "Monthly Vibe and API allowances (5× Pro, amounts not published); weekly Vibe limit",
+    "rateLimit": "",
+    "concurrentLimit": "",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "",
@@ -1720,7 +1788,9 @@
     "pricePerMonth": 24.99,
     "tokensPer5Worst": 0,
     "tokensPer5Best": 0,
-    "weeklyCap": "Monthly Vibe and API allowances per seat, amounts not published; $24.99/user/month, min 2 seats",
+    "weeklyCap": "Monthly Vibe and API allowances per seat, amounts not published",
+    "rateLimit": "",
+    "concurrentLimit": "",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "",
@@ -1731,7 +1801,7 @@
     "yearlyDiscount": "20% (annual)",
     "source": "https://mistral.ai/pricing/",
     "lastChecked": "2026-12-28",
-    "notes": "N/A — no numeric allowance or listed DeepSeek 1214 model; training opt-out available; no zero data retention (ZDR) for Vibe Work/Chat; users report 92–95% cache hit rate"
+    "notes": "N/A — no numeric allowance or listed DeepSeek 1214 model; training opt-out available; no zero data retention (ZDR) for Vibe Work/Chat; users report 92–95% cache hit rate; $24.99/user/month, min 2 seats"
   },
   {
     "name": "UnoRouter Lite",
@@ -1740,6 +1810,8 @@
     "tokensPer5Worst": 706000000,
     "tokensPer5Best": 3942000000,
     "weeklyCap": "$15/month credit delivered $3.75/week, expires weekly, no carryover (no rollover)",
+    "rateLimit": "No UnoRouter-imposed requests/min or tokens/min limit on paid models",
+    "concurrentLimit": "No UnoRouter-imposed concurrency cap on paid models",
     "tpsOfficial": "",
     "tpsLive": "152 tokens/s · 9.5s time to first token (TTFT; 7-day average)",
     "tpsReported": "",
@@ -1759,6 +1831,8 @@
     "tokensPer5Worst": 941000000,
     "tokensPer5Best": 5256000000,
     "weeklyCap": "$40/month credit delivered $10/week, expires weekly, no carryover (no rollover)",
+    "rateLimit": "No UnoRouter-imposed requests/min or tokens/min limit on paid models",
+    "concurrentLimit": "No UnoRouter-imposed concurrency cap on paid models",
     "tpsOfficial": "",
     "tpsLive": "152 tokens/s · 9.5s time to first token (TTFT; 7-day average)",
     "tpsReported": "",
@@ -1778,6 +1852,8 @@
     "tokensPer5Worst": 941000000,
     "tokensPer5Best": 5256000000,
     "weeklyCap": "$100/month credit delivered $25/week, expires weekly, no carryover (no rollover)",
+    "rateLimit": "No UnoRouter-imposed requests/min or tokens/min limit on paid models",
+    "concurrentLimit": "No UnoRouter-imposed concurrency cap on paid models",
     "tpsOfficial": "",
     "tpsLive": "152 tokens/s · 9.5s time to first token (TTFT; 7-day average)",
     "tpsReported": "",
@@ -1797,6 +1873,8 @@
     "tokensPer5Worst": 941000000,
     "tokensPer5Best": 5256000000,
     "weeklyCap": "$200/month credit delivered $50/week, expires weekly, no carryover (no rollover)",
+    "rateLimit": "No UnoRouter-imposed requests/min or tokens/min limit on paid models",
+    "concurrentLimit": "No UnoRouter-imposed concurrency cap on paid models",
     "tpsOfficial": "",
     "tpsLive": "152 tokens/s · 9.5s time to first token (TTFT; 7-day average)",
     "tpsReported": "",
@@ -1816,6 +1894,8 @@
     "tokensPer5Worst": 941000000,
     "tokensPer5Best": 5256000000,
     "weeklyCap": "$400/month credit delivered $100/week, expires weekly, no carryover (no rollover)",
+    "rateLimit": "No UnoRouter-imposed requests/min or tokens/min limit on paid models",
+    "concurrentLimit": "No UnoRouter-imposed concurrency cap on paid models",
     "tpsOfficial": "",
     "tpsLive": "152 tokens/s · 9.5s time to first token (TTFT; 7-day average)",
     "tpsReported": "",
@@ -1834,17 +1914,28 @@
     "pricePerMonth": 29,
     "tokensPer5Worst": -1,
     "tokensPer5Best": -1,
-    "weeklyCap": "Basically unlimited DeepSeek V4.1 Flash tokens (10M tokens/min rate limit); Lite $29/month, 2 agents (concurrent) · Plus $59/month, 4 agents (concurrent) · Pro $119/month, 8 agents (concurrent) · Crew $239/month, 16 agents (concurrent)",
+    "weeklyCap": "No published token cap (no 5-hour or weekly window)",
+    "rateLimit": "100 requests/min · 10M tokens/min (per account/model)",
+    "concurrentLimit": "Lite ($29): 2 agents · Plus ($59): 4 agents · Pro ($119): 8 agents · Crew ($239): 16 agents (extra slots queue)",
     "tpsOfficial": "",
     "tpsLive": "",
-    "tpsReported": "15.3–27.9 tokens/s effective · 3.28–18.93s time to first token (TTFT; user report)",
+    "tpsReported": "15.3–27.9 tok/s effective · TTFT 3.28–18.93s",
     "models": [
       "DeepSeek V4.1 Flash 1214"
     ],
     "yearlyDiscount": "None",
     "source": "https://openscale.so/unlimited#plans",
     "lastChecked": "2026-12-31",
-    "notes": "Personal use only, key cannot be shared; 100 requests/min · 10M tokens/min rate limit; other models and fast mode excluded; user report (r/opencode, 2026-12-31): after ~1.2B tokens consumed, as context grew 129k→640k pure decode fell 61.3→32.5 tok/s, median TTFT rose 3.28s→18.93s and effective speed fell 24.9→15.3 tok/s; fresh 15.4k session 30.0 tok/s pure decode / 27.9 effective / 8.72s TTFT; author also claims 130–110/s at start falling to ~30/s after 2B tokens ($6/week pass, 4 days left) — conflicts with the table's effective figures; screenshots (Lite, model labelled DeepSeek V4.1 Flash): 5,288 requests/30d, 99.7% success (18 errors), P95 latency 62,002 ms, P95 TTFT 17,697 ms; source: https://www.reddit.com/r/opencode/comments/1yy0fzd/tried_unlimited_token_pass_not_again/"
+    "notes": "Personal use only, key cannot be shared; other models and fast mode excluded",
+    "userReports": [
+      {
+        "source": "r/opencode",
+        "date": "2026-12-31",
+        "url": "https://www.reddit.com/r/opencode/comments/1yy0fzd/tried_unlimited_token_pass_not_again/",
+        "summary": "After ~1.2B tokens (Lite first-week pass), as context grew 129k→640k pure decode fell 61.3→32.5 tok/s, median TTFT rose 3.28→18.93s, effective speed fell 24.9→15.3 tok/s; fresh 15.4k session 27.9 effective.",
+        "caveat": "Author's headline claim (130–110 tok/s falling to ~30/s after 2B tokens) conflicts with the measured table's effective figures and is unverified."
+      }
+    ]
   },
   {
     "name": "xKiro Pro",
@@ -1853,6 +1944,8 @@
     "tokensPer5Worst": 1469000000,
     "tokensPer5Best": 2939000000,
     "weeklyCap": "$5/month allowance; $1.50 per 5 hours · $3 per 7 days; DeepSeek up to $35/month",
+    "rateLimit": "",
+    "concurrentLimit": "No concurrency limit for DeepSeek (including 1214); requests with bodies over 10 MB share an account-level concurrency cap (number not published)",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "",
@@ -1872,6 +1965,8 @@
     "tokensPer5Worst": 1469000000,
     "tokensPer5Best": 2939000000,
     "weeklyCap": "$20/month allowance; $4 per 5 hours · $10 per 7 days; DeepSeek up to $140/month",
+    "rateLimit": "",
+    "concurrentLimit": "No concurrency limit for DeepSeek (including 1214); requests with bodies over 10 MB share an account-level concurrency cap (number not published)",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "",
@@ -1891,6 +1986,8 @@
     "tokensPer5Worst": 1469000000,
     "tokensPer5Best": 2939000000,
     "weeklyCap": "$100/month allowance; $30 per 5 hours · $60 per 7 days; DeepSeek up to $700/month",
+    "rateLimit": "",
+    "concurrentLimit": "No concurrency limit for DeepSeek (including 1214); requests with bodies over 10 MB share an account-level concurrency cap (number not published)",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "",
@@ -1910,6 +2007,8 @@
     "tokensPer5Worst": 1469000000,
     "tokensPer5Best": 2939000000,
     "weeklyCap": "$200/month allowance; $60 per 5 hours · $120 per 7 days; DeepSeek up to $1,400/month",
+    "rateLimit": "",
+    "concurrentLimit": "No concurrency limit for DeepSeek (including 1214); requests with bodies over 10 MB share an account-level concurrency cap (number not published)",
     "tpsOfficial": "",
     "tpsLive": "",
     "tpsReported": "",
@@ -1929,6 +2028,8 @@
     "tokensPer5Worst": 2547000000,
     "tokensPer5Best": 2547000000,
     "weeklyCap": "$60/month shared usage pool across 4 models; undisclosed 5-hour and weekly windows",
+    "rateLimit": "",
+    "concurrentLimit": "",
     "tpsOfficial": "400+ tokens/s (marketing)",
     "tpsLive": "370 tokens/s · 854 ms time to first token (TTFT; live board)",
     "tpsReported": "",
@@ -1950,6 +2051,8 @@
     "tokensPer5Worst": 2945000000,
     "tokensPer5Best": 2945000000,
     "weeklyCap": "$350/month shared usage pool across 4 models; undisclosed 5-hour and weekly windows",
+    "rateLimit": "",
+    "concurrentLimit": "",
     "tpsOfficial": "400+ tokens/s (marketing)",
     "tpsLive": "370 tokens/s · 854 ms time to first token (TTFT; live board)",
     "tpsReported": "",
@@ -1971,6 +2074,8 @@
     "tokensPer5Worst": 4241000000,
     "tokensPer5Best": 4241000000,
     "weeklyCap": "$1,000/month shared usage pool across 4 models; undisclosed 5-hour and weekly windows",
+    "rateLimit": "",
+    "concurrentLimit": "",
     "tpsOfficial": "400+ tokens/s (marketing)",
     "tpsLive": "370 tokens/s · 854 ms time to first token (TTFT; live board)",
     "tpsReported": "",
@@ -1992,6 +2097,8 @@
     "tokensPer5Worst": 886000000,
     "tokensPer5Best": 886000000,
     "weeklyCap": "$10/31 days credit allowance (2× value), no rollover; no 5-hour window throttling",
+    "rateLimit": "",
+    "concurrentLimit": "",
     "tpsOfficial": "133.5 tokens/s · 1.19s time to first token (TTFT; homepage marketing, self-measured)",
     "tpsLive": "",
     "tpsReported": "",
@@ -2012,6 +2119,8 @@
     "tokensPer5Worst": 974000000,
     "tokensPer5Best": 974000000,
     "weeklyCap": "$22/31 days credit allowance (2.2× value), no rollover; no 5-hour cap",
+    "rateLimit": "",
+    "concurrentLimit": "",
     "tpsOfficial": "133.5 tokens/s · 1.19s time to first token (TTFT; homepage marketing, self-measured)",
     "tpsLive": "",
     "tpsReported": "",
@@ -2032,6 +2141,8 @@
     "tokensPer5Worst": 1106000000,
     "tokensPer5Best": 1106000000,
     "weeklyCap": "$75/31 days credit allowance (2.5× value), no rollover; no 5-hour cap",
+    "rateLimit": "",
+    "concurrentLimit": "",
     "tpsOfficial": "133.5 tokens/s · 1.19s time to first token (TTFT; homepage marketing, self-measured)",
     "tpsLive": "",
     "tpsReported": "",
@@ -2052,6 +2163,8 @@
     "tokensPer5Worst": 2118000000,
     "tokensPer5Best": 2118000000,
     "weeklyCap": "$21.85/30 days usage budget at OakLM's own rates, no rollover; no 5-hour or weekly window",
+    "rateLimit": "",
+    "concurrentLimit": "",
     "tpsOfficial": "",
     "tpsLive": "91 tokens/s at 16:20 UTC · output tokens/s incl. waiting & thinking; median of latest ≤50 longer answers, updates hourly; 16:51 UTC recheck: /models speed blank (OakLM /models, 2026-12-31)",
     "tpsReported": "~65 tok/s over whole calls, waiting included (self-measured)",
@@ -2080,6 +2193,8 @@
     "tokensPer5Worst": 2118000000,
     "tokensPer5Best": 2118000000,
     "weeklyCap": "$56.35/30 days usage budget at OakLM's own rates, no rollover; no 5-hour or weekly window",
+    "rateLimit": "",
+    "concurrentLimit": "",
     "tpsOfficial": "",
     "tpsLive": "91 tokens/s at 16:20 UTC · output tokens/s incl. waiting & thinking; median of latest ≤50 longer answers, updates hourly; 16:51 UTC recheck: /models speed blank (OakLM /models, 2026-12-31)",
     "tpsReported": "~65 tok/s over whole calls, waiting included (self-measured)",
@@ -2108,6 +2223,8 @@
     "tokensPer5Worst": 2118000000,
     "tokensPer5Best": 2118000000,
     "weeklyCap": "$113.85/30 days usage budget at OakLM's own rates, no rollover; no 5-hour or weekly window",
+    "rateLimit": "",
+    "concurrentLimit": "",
     "tpsOfficial": "",
     "tpsLive": "91 tokens/s at 16:20 UTC · output tokens/s incl. waiting & thinking; median of latest ≤50 longer answers, updates hourly; 16:51 UTC recheck: /models speed blank (OakLM /models, 2026-12-31)",
     "tpsReported": "~65 tok/s over whole calls, waiting included (self-measured)",

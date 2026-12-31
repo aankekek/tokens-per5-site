@@ -3,13 +3,22 @@
 // Only cache public assets needed to reopen the home page. Usage stays in
 // localStorage. Provider pages and external requests bypass this worker.
 const scope = self.registration.scope;
-const cacheName = "tokens-home-v1-" + scope;
+const cacheName = "tokens-home-v2-" + scope;
 const homeFiles = ["./", "style.css", "home.css", "shared.js", "tracking.js", "app.js",
   "icons.svg", "logos/brand.svg", "logos/deepseek-whale-white.png", "data.json"];
 const assets = new Set(homeFiles.map(file => new URL(file, scope).href));
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(homeFiles)));
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    // Only superseded versions of this worker's own cache for this exact scope.
+    const ownCache = key => key.startsWith("tokens-home-") && key.endsWith("-" + scope);
+    await Promise.all(keys.filter(key => key !== cacheName && ownCache(key)).map(key => caches.delete(key)));
+  })());
 });
 
 self.addEventListener("fetch", event => {

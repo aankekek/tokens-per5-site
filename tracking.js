@@ -54,7 +54,7 @@ function initTracking() {
   function render(plan, used, days, length) {
     const daily = used / days;
     const projected = daily * length;
-    const finite = plan.tokensPer5Worst > 0;
+    const finite = plan.tokensPer5Worst > 0 && Number.isFinite(plan.pricePerMonth) && plan.pricePerMonth > 0;
     const report = $("usage-report");
     $("daily").textContent = tokens(daily);
     $("usage-track").hidden = !finite;
@@ -64,7 +64,7 @@ function initTracking() {
       : `At this pace, you’ll use ${tokens(projected)} tokens in ${length} days.`;
     report.classList.remove("over");
     if (!finite) {
-      $("usage-share").textContent = plan.tokensPer5Worst < 0 ? "Unlimited" : "No estimate";
+      $("usage-share").textContent = plan.tokensPer5Worst < 0 ? "∞* Unlimited" : "No estimate";
       $("usage-limit").textContent = "";
       return;
     }
@@ -116,6 +116,7 @@ function initTracking() {
   function basis(plan) {
     if (plan.tokensPer5Best < 0) return "Openscale has no token cap. Your tier limits concurrent agents.";
     if (!plan.tokensPer5Best) return "There’s no verified token allowance for this plan. You can still track your daily average.";
+    if (!(plan.tokensPer5Worst > 0) || !Number.isFinite(plan.pricePerMonth) || plan.pricePerMonth <= 0) return "There’s no verified token allowance for this plan. You can still track your daily average.";
     if (plan.provider === "NanoGPT") return "Only input counts. The weekly allowance resets even if you have tokens left.";
     if (plan.provider === "DeepRelay") return "This estimate assumes 1% output. Input and output have separate limits.";
     if (plan.provider === "100millionseek") return "All tokens count equally. Unused tokens expire each day.";
@@ -134,10 +135,15 @@ function initTracking() {
     $("usage-fields").hidden = !plan;
     $("usage-intro").hidden = Boolean(plan);
     const warning = !plan ? "" : isProvisional(plan) ? "This plan’s allowance is provisional."
-      : /signups paused|waitlist/i.test(plan.notes) ? "New signups are on hold. Existing subscribers can track usage."
+      : /signups paused|waitlist/i.test(plan.notes || "") ? "New signups are on hold. Existing subscribers can track usage."
       : plan.name === "Mistral Vibe Pro" ? "Assumes a $300 pool for DeepSeek 1017. Access to 1214 is unverified." : "";
     $("plan-warning").hidden = !warning;
     $("plan-warning").textContent = warning;
+    const infinityNote = $("usage-infinity-note");
+    const isInfinity = Boolean(plan && plan.tokensPer5Best < 0);
+    if (infinityNote) infinityNote.hidden = !isInfinity;
+    if (isInfinity) $("usage-share").setAttribute("aria-describedby", "usage-infinity-note");
+    else $("usage-share").removeAttribute("aria-describedby");
     $("used-label").textContent = plan?.provider === "NanoGPT" ? "Input tokens used this cycle" : "Tokens used this cycle";
     amount.value = saved?.used ?? "";
     elapsed.value = saved?.elapsed ?? "";

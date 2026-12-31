@@ -9,8 +9,18 @@ let lastSortAt = 0;
 let originalPlans = [];
 let tokenMix = defaultMix;
 
+// Flatten structured user reports for search; absent reports contribute "".
+function userReportText(plan) {
+  if (!Array.isArray(plan?.userReports)) return "";
+  return plan.userReports
+    .map(report => report && typeof report === "object"
+      ? [report.source, report.date, report.url, report.summary, report.caveat].filter(v => typeof v === "string").join(" ")
+      : "")
+    .join(" ");
+}
+
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const isProvisional = plan => plan.provider === "OpenDesign" && /provisional/i.test(plan.notes);
+const isProvisional = plan => plan.provider === "OpenDesign" && /provisional/i.test(plan.notes || "");
 
 // Providers claiming zero data retention by default, including upstream.
 const zdrProviders = new Set([
@@ -23,7 +33,7 @@ const chartFilters = {
   under10: plan => plan.pricePerMonth > 0 && plan.pricePerMonth <= 10,
   available: plan => plan.tokensPer5Best !== 0 && !isProvisional(plan)
     && plan.name !== "RouterPlus Pass" && plan.name !== "RouterPlus Pass Plus"
-    && !/waitlist|signups paused/i.test(plan.notes)
+    && !/waitlist|signups paused/i.test(plan.notes || "")
 };
 const activeFilters = new Set();
 const filterChips = document.querySelectorAll("#chart-filters .filter-chip");
@@ -63,7 +73,7 @@ function sortValue(plan, key) {
   if (key.startsWith("tokens") && value === 0) return "";
   if (key.startsWith("tokens") && value < 0) return Infinity;
   if (key === "weeklyCap") {
-    const match = value.match(/^([\d.]+)\s*([KMB])?\s*tokens$/i);
+    const match = (value || "").match(/^([\d.]+)\s*([KMB])?\s*tokens$/i);
     if (match) return Number(match[1]) * ({ K: 1e3, M: 1e6, B: 1e9 }[match[2]?.toUpperCase()] || 1);
   }
   if (key === "tps") {
@@ -333,6 +343,7 @@ function createChartRow(plan) {
   link.href = slug ? `${slug}/#${planFragment(plan)}` : "#" + planId;
   const color = providerColor(plan.provider);
   if (color) link.style.setProperty("--provider", color);
+  if (plan.tokensPer5Best < 0) link.setAttribute("aria-describedby", "infinity-note");
 
   const label = planLabel(plan, "");
   if (isProvisional(plan)) {
@@ -373,6 +384,8 @@ function drawChart(animateSort = false) {
   $("filter-total").textContent = filters.length;
   $("filter-count").textContent = filters.length ? `Showing ${visible.length} of ${plans.length} plans` : "";
   $("chart-empty").hidden = visible.length > 0;
+  const chartNote = $("infinity-note");
+  if (chartNote) chartNote.hidden = !visible.some(plan => plan.tokensPer5Best < 0);
 
   const key = $("ranking").value;
   const ranked = sorted(visible, key, key.startsWith("tokens"));
@@ -405,7 +418,7 @@ function drawChart(animateSort = false) {
     const isUnlimited = plan.tokensPer5Best < 0;
     const unitLabel = price(5 * multiplier);
     link.title = isUnlimited
-      ? `Unlimited tokens per ${unitLabel}. Open ${plan.name} on ${plan.provider}.`
+      ? `∞* Unlimited tokens per ${unitLabel} (no published token cap). Open ${plan.name} on ${plan.provider}.`
       : hasEstimate
         ? `Worst case ${wholeTokens.format(plan.tokensPer5Worst * multiplier)}, best case ${wholeTokens.format(plan.tokensPer5Best * multiplier)} tokens per ${unitLabel}. Open ${plan.name} on ${plan.provider}.`
         : `No estimate available. Open ${plan.name} on ${plan.provider}.`;
@@ -535,6 +548,8 @@ function drawTable(mixChanged = false) {
       return [row, row.nextElementSibling];
     });
     if (pairs.some((row, i) => rows.children[i] !== row)) rows.replaceChildren(...pairs);
+    const tableNoteFast = $("infinity-note-table");
+    if (tableNoteFast) tableNoteFast.hidden = !plans.some(plan => plan.tokensPer5Best < 0);
     return;
   }
   const matches = values => values.join(" ").toLowerCase().includes(query);
@@ -542,10 +557,11 @@ function drawTable(mixChanged = false) {
   const visible = plans.filter(plan => {
     if (matches([
       plan.provider,
-      plan.models.join(", "),
+      Array.isArray(plan.models) ? plan.models.join(", ") : (plan.models || ""),
       ...fields.map(([key, , format]) => format ? format(plan[key]) : plan[key])
     ])) return true;
-    if (matches([plan.weeklyCap, plan.tpsOfficial, plan.tpsLive, plan.tpsReported, plan.notes])) {
+    if (matches([plan.weeklyCap || "", plan.rateLimit || "", plan.concurrentLimit || "", userReportText(plan),
+      plan.tpsOfficial || "", plan.tpsLive || "", plan.tpsReported || "", plan.notes || ""])) {
       inDetails.add(plan);
       return true;
     }
@@ -556,6 +572,8 @@ function drawTable(mixChanged = false) {
     if (th.className === key) th.setAttribute("aria-sort", descending ? "descending" : "ascending");
     else th.removeAttribute("aria-sort");
   }
+  const tableNote = $("infinity-note-table");
+  if (tableNote) tableNote.hidden = !visible.some(plan => plan.tokensPer5Best < 0);
   $("matches").textContent = `${visible.length} of ${plans.length} plans`;
   $("empty").hidden = visible.length > 0;
   $("table-sort").value = key;
@@ -590,6 +608,9 @@ function drawTable(mixChanged = false) {
     for (const [key, labelText, format] of fields) {
       const cell = element(key === "name" ? "th" : "td", key);
       cell.dataset.label = labelText;
+      if ((key === "tokensPer5Worst" || key === "tokensPer5Best") && plan[key] < 0) {
+        cell.setAttribute("aria-describedby", "infinity-note-table");
+      }
       if (key === "name") {
         cell.scope = "row";
         cell.append(button);
