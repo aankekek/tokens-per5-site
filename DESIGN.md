@@ -1,6 +1,6 @@
 # Tokens per $5
 
-The tracker compares 51 subscriptions from 21 providers for DeepSeek V4.1 Flash 1214. The home page starts with the model, the full-use assumption and the most recent check date. Each plan has its own date and source in [data.json](data.json).
+The tracker compares 54 subscriptions from 22 providers for DeepSeek V4.1 Flash 1214. The home page starts with the model, the full-use assumption and the most recent check date. Each plan has its own date and source in [data.json](data.json).
 
 ## Layout and visual identity
 
@@ -62,7 +62,7 @@ The Plan details table starts closed with search and its match count visible. Ty
 
 The Methodology link opens the explanation and focuses its summary. The text explains full use, disputed estimates and the two provisional OpenDesign Ultra tiers. The return link leads back to the rankings.
 
-Download CSV sits beside the export note in the footer on every page. It always includes all 51 plans, original model lists and per-$5 estimates. Unavailable estimates export as zero and uncapped estimates as Unlimited. Speed columns are `tpsOfficial`, `tpsLive` and `tpsReported`.
+Download CSV sits beside the export note in the footer on every page. It always includes all 54 plans, original model lists and per-$5 estimates. Unavailable estimates export as zero and uncapped estimates as Unlimited. Speed columns are `tpsOfficial`, `tpsLive` and `tpsReported`.
 
 ## Responsive layout and access
 
