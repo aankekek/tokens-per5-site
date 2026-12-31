@@ -148,7 +148,7 @@
     "yearlyDiscount": "None",
     "source": "https://vercel.com/docs/ai-gateway/token-pass#plans-and-multipliers",
     "lastChecked": "2026-12-28",
-    "notes": "$5/team buys $50 off-peak allowance ('$100' is peak-equivalent); fast variants excluded; multiple accounts prohibited; zero data retention (ZDR) included"
+    "notes": "Shared per-team $50/month allowance at off-peak rates, no rollover, only 20% per fixed 5-hour window ($10); multiple accounts/teams to bypass limits may be cancelled without refund; zero data retention (ZDR) included"
   },
   {
     "name": "Mistral Vibe Pro",
@@ -425,7 +425,7 @@
     "yearlyDiscount": "None",
     "source": "https://vercel.com/docs/ai-gateway/token-pass#plans-and-multipliers",
     "lastChecked": "2026-12-28",
-    "notes": "Half the tokens/$5 of the $5 tier; fast variants excluded; multiple accounts prohibited; zero data retention (ZDR) included"
+    "notes": "Shared per-team $100/month allowance at off-peak rates, no rollover; multiple accounts/teams to bypass limits may be cancelled without refund; zero data retention (ZDR) included"
   },
   {
     "name": "Command Code GOAT",
@@ -2183,7 +2183,7 @@
     "yearlyDiscount": "None",
     "source": "https://oaklm.com/pricing",
     "lastChecked": "2026-12-31",
-    "notes": "Flat 24/7: $0.018/$0.0015/$0.09 per 1M (input/cached/output); opened in December 2026; no ZDR — OakLM stores no prompts/responses (metadata only), but upstream providers/resellers may retain content: 1214/V4 Pro 0813/GLM 5.3 fall back to resellers; GLM 5.4 + 7 others always via marketplace, and GLM 5.4 requests private-listed operators, retention unconfirmed; operator legal entity/country and inference region unpublished; refunds final except duplicate/excess payment, missing access/credit, wrong charge or non-delivery; 1M context; reads pictures + text on all models except DeepSeek V4 Pro 0813 and GLM 5.3 (text-only), per docs/FAQ/prices.json; PNG/JPEG/WebP/GIF base64 only ≤5 MB each; pictures billed as ordinary input tokens (no per-image surcharge published, image cache eligibility unstated), no image URLs/PDF/audio/video, text output only, live image API unverified (models.dev PR #17656 still claims HTTP 400); no SLA/status page; 429/503 when busy, no model substitution; operator self-reports few paying customers and recent outages"
+    "notes": "No ZDR — OakLM stores no prompts/responses (metadata only), but upstream providers/resellers may retain content (1214 falls back to resellers); Flat 24/7: $0.018/$0.0015/$0.09 per 1M (input/cached/output); 1M context"
   },
   {
     "name": "OakLM Canopy",
@@ -2213,7 +2213,7 @@
     "yearlyDiscount": "None",
     "source": "https://oaklm.com/pricing",
     "lastChecked": "2026-12-31",
-    "notes": "Flat 24/7: $0.018/$0.0015/$0.09 per 1M (input/cached/output); opened in December 2026; no ZDR — OakLM stores no prompts/responses (metadata only), but upstream providers/resellers may retain content: 1214/V4 Pro 0813/GLM 5.3 fall back to resellers; GLM 5.4 + 7 others always via marketplace, and GLM 5.4 requests private-listed operators, retention unconfirmed; operator legal entity/country and inference region unpublished; refunds final except duplicate/excess payment, missing access/credit, wrong charge or non-delivery; 1M context; reads pictures + text on all models except DeepSeek V4 Pro 0813 and GLM 5.3 (text-only), per docs/FAQ/prices.json; PNG/JPEG/WebP/GIF base64 only ≤5 MB each; pictures billed as ordinary input tokens (no per-image surcharge published, image cache eligibility unstated), no image URLs/PDF/audio/video, text output only, live image API unverified (models.dev PR #17656 still claims HTTP 400); no SLA/status page; 429/503 when busy, no model substitution; operator self-reports few paying customers and recent outages"
+    "notes": "No ZDR — OakLM stores no prompts/responses (metadata only), but upstream providers/resellers may retain content (1214 falls back to resellers); Flat 24/7: $0.018/$0.0015/$0.09 per 1M (input/cached/output); 1M context"
   },
   {
     "name": "OakLM Summit",
@@ -2243,6 +2243,6 @@
     "yearlyDiscount": "None",
     "source": "https://oaklm.com/pricing",
     "lastChecked": "2026-12-31",
-    "notes": "Flat 24/7: $0.018/$0.0015/$0.09 per 1M (input/cached/output); opened in December 2026; no ZDR — OakLM stores no prompts/responses (metadata only), but upstream providers/resellers may retain content: 1214/V4 Pro 0813/GLM 5.3 fall back to resellers; GLM 5.4 + 7 others always via marketplace, and GLM 5.4 requests private-listed operators, retention unconfirmed; operator legal entity/country and inference region unpublished; refunds final except duplicate/excess payment, missing access/credit, wrong charge or non-delivery; 1M context; reads pictures + text on all models except DeepSeek V4 Pro 0813 and GLM 5.3 (text-only), per docs/FAQ/prices.json; PNG/JPEG/WebP/GIF base64 only ≤5 MB each; pictures billed as ordinary input tokens (no per-image surcharge published, image cache eligibility unstated), no image URLs/PDF/audio/video, text output only, live image API unverified (models.dev PR #17656 still claims HTTP 400); no SLA/status page; 429/503 when busy, no model substitution; operator self-reports few paying customers and recent outages"
+    "notes": "No ZDR — OakLM stores no prompts/responses (metadata only), but upstream providers/resellers may retain content (1214 falls back to resellers); Flat 24/7: $0.018/$0.0015/$0.09 per 1M (input/cached/output); 1M context"
   }
 ]
