@@ -123,6 +123,7 @@ function initTracking() {
     const mix = `${tokenMix[0]}% cached, ${tokenMix[1]}% fresh, ${tokenMix[2]}% output`;
     const low = tokens(plan.tokensPer5Worst * (plan.pricePerMonth / 5));
     const high = tokens(plan.tokensPer5Best * (plan.pricePerMonth / 5));
+    if (plan.provider === "UnoRouter") return `Uses the low end of ${low}–${high} tokens at ${mix}. UnoRouter's best case assumes no more than 92.20% of input is cached. Daily or weekly limits may apply.`;
     return low === high ? `About ${low} tokens at ${mix}. Daily or weekly limits may apply.`
       : `Uses the low end of ${low}–${high} tokens at ${mix}. Daily or weekly limits may apply.`;
   }

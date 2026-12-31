@@ -143,7 +143,7 @@
     "Synthetic": "Synthetic Go's estimate was revised down from the original chart to match its $2.10 weekly credit quota (allowance).",
     "Token Harbor": "Token Harbor releases its 4-week allowance in four 7-day windows at a temporary 2× promotional rate for DeepSeek 1214.",
     "Vercel": "Vercel Token Pass bills per team at flat DeepSeek off-peak list rates, with zero data retention (ZDR) included.",
-    "UnoRouter": "Subscription credit is delivered weekly and expires weekly with no carryover (no rollover); seller prices fluctuate, so tokens per $5 can change.",
+    "UnoRouter": "Subscription credit is delivered weekly and expires weekly with no carryover (no rollover); seller prices fluctuate, so tokens per $5 can change. Best-price seller (UnoRouter official, 2026-12-31): a7-supplier-id-2203-7483 at $0.008/M input / $0.03/M output / $0.0005/M cached, cache hit 4.88%. Best-cache-hit seller: a7-supplier-id-2419-7673 at $0.01/M input / $0.04/M output / $0.0008/M cached, cache hit 92.20%. Best case across all sellers on their own officially published cache hits: ~3.94B tokens/$5 on Lite (~5.26B on Starter-Max).",
     "Openscale": "Unlimited tiers are Lite $29/month: 2 agents (concurrent), Plus $59/month: 4 agents (concurrent), Pro $119/month: 8 agents (concurrent), and Crew $239/month: 16 agents (concurrent), all on DeepSeek V4.1 Flash with no token limit.",
     "xKiro": "Paid plans include DeepSeek V4.1 Flash 1214; usage limits reset every 5 hours, 7 days and month.",
     "OMP Pass": "One shared usage pool across four models; headline rates require 3 months prepaid."
@@ -311,7 +311,25 @@
 
       const introText = PROVIDER_INTROS[providerName];
       if (introText) {
-        titles.append(pvElement("p", "provider-intro", introText));
+        const intro = pvElement("p", "provider-intro", introText);
+        if (providerName === "UnoRouter") {
+          const modelLink = pvElement("a", "", "UnoRouter 1214 model page");
+          modelLink.href = "https://unorouter.com/en/models/deepseek/deepseek-v4.1-flash-1214";
+          modelLink.target = "_blank";
+          modelLink.rel = "noopener";
+          const apiLink = pvElement("a", "", "official catalog API (exact seller rates)");
+          apiLink.href = "https://api.unorouter.com/api/pricing/catalog/model?model=deepseek-v4.1-flash-1214";
+          apiLink.target = "_blank";
+          apiLink.rel = "noopener";
+          intro.append(
+            document.createTextNode(" Official: "),
+            modelLink,
+            document.createTextNode(" · "),
+            apiLink,
+            document.createTextNode(". Live prices move, so those links show current rates, not the 2026-12-31 snapshot above.")
+          );
+        }
+        titles.append(intro);
       }
 
       idBlock.append(tile, titles);
@@ -526,7 +544,10 @@
       const mix = typeof readStoredMix === "function" ? readStoredMix() : null;
       mixNote.hidden = !mix || !mixRates.has(providerName) || mix.every((n, i) => n === defaultMix[i]);
       if (!mixNote.hidden) {
-        mixNote.textContent = `Estimates assume ${mix[0]}% cached input, ${mix[1]}% fresh input and ${mix[2]}% output.`;
+        mixNote.textContent = `Estimates assume ${mix[0]}% cached input, ${mix[1]}% fresh input and ${mix[2]}% output.`
+          + (providerName === "UnoRouter"
+            ? " UnoRouter's best case caps cached input at 92.20% of input (measured best seller, 2026-12-31); any share above that counts as fresh."
+            : "");
       }
       for (const fn of estimateUpdaters) fn(mix);
     }

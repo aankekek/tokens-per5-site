@@ -100,9 +100,17 @@ const mixRates = new Map([
     "Vercel", "xKiro"].map(provider => [provider, listRates]),
   ["BujuanTools", [0.003, 0.14, 0.56]], // research/bujuantools.json
   ["Synthetic", [0.003, 0.06, 0.30]],
-  // All native sellers share the same relative rates (research/unorouter-audit.md).
+  // UnoRouter worst case: highest listed seller's rates (research/unorouter-audit.md).
+  // Its best case is special-cased below.
   ["UnoRouter", [0.006003, 0.09, 0.299997]]
 ]);
+
+// UnoRouter best case: measured best seller a7-supplier-id-2419-7673 (2026-12-31),
+// USD per million cached/fresh/output. Baseline is its measured mix:
+// 99% input at 92.20% cached, 1% output.
+const unoRouterBestRates = [0.0008, 0.01, 0.04];
+const unoRouterBestBaseline = [91.278, 7.722, 1];
+const unoRouterBestCacheHit = 0.922;
 
 function estimatesAtMix(plan, mix) {
   const rates = mixRates.get(plan.provider);
@@ -110,8 +118,18 @@ function estimatesAtMix(plan, mix) {
   if (!rates || plan.tokensPer5Best <= 0) {
     return { tokensPer5Worst: plan.tokensPer5Worst, tokensPer5Best: plan.tokensPer5Best };
   }
-  const blend = shares => rates.reduce((sum, rate, i) => sum + rate * shares[i], 0);
-  const factor = blend(defaultMix) / blend(mix);
+  const blend = (r, shares) => r.reduce((sum, rate, i) => sum + rate * shares[i], 0);
+  const factor = blend(rates, defaultMix) / blend(rates, mix);
+  if (plan.provider === "UnoRouter") {
+    // Cap cached input at the best seller's measured hit; excess counts as fresh.
+    const cached = Math.min(mix[0], unoRouterBestCacheHit * (mix[0] + mix[1]));
+    const bestShares = [cached, mix[0] + mix[1] - cached, mix[2]];
+    const bestFactor = blend(unoRouterBestRates, unoRouterBestBaseline) / blend(unoRouterBestRates, bestShares);
+    return {
+      tokensPer5Worst: plan.tokensPer5Worst * factor,
+      tokensPer5Best: plan.tokensPer5Best * bestFactor
+    };
+  }
   return {
     tokensPer5Worst: plan.tokensPer5Worst * factor,
     tokensPer5Best: plan.tokensPer5Best * factor

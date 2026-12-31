@@ -1738,7 +1738,7 @@
     "provider": "UnoRouter",
     "pricePerMonth": 10,
     "tokensPer5Worst": 706000000,
-    "tokensPer5Best": 5043000000,
+    "tokensPer5Best": 3942000000,
     "weeklyCap": "$15/month credit delivered $3.75/week, expires weekly, no carryover (no rollover)",
     "tpsOfficial": "",
     "tpsLive": "152 tokens/s · 9.5s time to first token (TTFT; 7-day average)",
@@ -1749,15 +1749,15 @@
     ],
     "yearlyDiscount": "None",
     "source": "https://unorouter.com/en/pricing",
-    "lastChecked": "2026-12-29",
-    "notes": "Weekly credit expires with no carryover (no rollover); seller prices fluctuate, no fixed worst case; no zero data retention (ZDR) — 1214 providers retain and train on inputs (consent required)"
+    "lastChecked": "2026-12-31",
+    "notes": "Weekly credit expires with no carryover (no rollover); seller prices fluctuate, no fixed worst case; best-price seller (UnoRouter official, 2026-12-31): a7-supplier-id-2203-7483 at $0.008/M input / $0.03/M output / $0.0005/M cached, cache hit 4.88%; best-cache-hit seller (UnoRouter official, 2026-12-31): a7-supplier-id-2419-7673 at $0.01/M input / $0.04/M output / $0.0008/M cached, cache hit 92.20% (highest listed $0.09/$0.30/$0.006; official live catalog: api.unorouter.com/api/pricing/catalog/model?model=deepseek-v4.1-flash-1214); best case across all sellers on their own official cache hits gives ~3.94B tokens/$5 on Lite (~5.26B on Starter-Max); no zero data retention (ZDR) — 1214 providers retain and train on inputs (consent required)"
   },
   {
     "name": "UnoRouter Starter",
     "provider": "UnoRouter",
     "pricePerMonth": 20,
     "tokensPer5Worst": 941000000,
-    "tokensPer5Best": 6724000000,
+    "tokensPer5Best": 5256000000,
     "weeklyCap": "$40/month credit delivered $10/week, expires weekly, no carryover (no rollover)",
     "tpsOfficial": "",
     "tpsLive": "152 tokens/s · 9.5s time to first token (TTFT; 7-day average)",
@@ -1768,15 +1768,15 @@
     ],
     "yearlyDiscount": "None",
     "source": "https://unorouter.com/en/pricing",
-    "lastChecked": "2026-12-29",
-    "notes": "Weekly credit expires with no carryover (no rollover); seller prices fluctuate, no fixed worst case; no zero data retention (ZDR) — 1214 providers retain and train on inputs (consent required)"
+    "lastChecked": "2026-12-31",
+    "notes": "Weekly credit expires with no carryover (no rollover); seller prices fluctuate, no fixed worst case; best-price seller (UnoRouter official, 2026-12-31): a7-supplier-id-2203-7483 at $0.008/M input / $0.03/M output / $0.0005/M cached, cache hit 4.88%; best-cache-hit seller (UnoRouter official, 2026-12-31): a7-supplier-id-2419-7673 at $0.01/M input / $0.04/M output / $0.0008/M cached, cache hit 92.20% (highest listed $0.09/$0.30/$0.006; official live catalog: api.unorouter.com/api/pricing/catalog/model?model=deepseek-v4.1-flash-1214); best case across all sellers on their own official cache hits gives ~3.94B tokens/$5 on Lite (~5.26B on Starter-Max); no zero data retention (ZDR) — 1214 providers retain and train on inputs (consent required)"
   },
   {
     "name": "UnoRouter Pro",
     "provider": "UnoRouter",
     "pricePerMonth": 50,
     "tokensPer5Worst": 941000000,
-    "tokensPer5Best": 6724000000,
+    "tokensPer5Best": 5256000000,
     "weeklyCap": "$100/month credit delivered $25/week, expires weekly, no carryover (no rollover)",
     "tpsOfficial": "",
     "tpsLive": "152 tokens/s · 9.5s time to first token (TTFT; 7-day average)",
@@ -1787,15 +1787,15 @@
     ],
     "yearlyDiscount": "None",
     "source": "https://unorouter.com/en/pricing",
-    "lastChecked": "2026-12-29",
-    "notes": "Weekly credit expires with no carryover (no rollover); seller prices fluctuate, no fixed worst case; no zero data retention (ZDR) — 1214 providers retain and train on inputs (consent required)"
+    "lastChecked": "2026-12-31",
+    "notes": "Weekly credit expires with no carryover (no rollover); seller prices fluctuate, no fixed worst case; best-price seller (UnoRouter official, 2026-12-31): a7-supplier-id-2203-7483 at $0.008/M input / $0.03/M output / $0.0005/M cached, cache hit 4.88%; best-cache-hit seller (UnoRouter official, 2026-12-31): a7-supplier-id-2419-7673 at $0.01/M input / $0.04/M output / $0.0008/M cached, cache hit 92.20% (highest listed $0.09/$0.30/$0.006; official live catalog: api.unorouter.com/api/pricing/catalog/model?model=deepseek-v4.1-flash-1214); best case across all sellers on their own official cache hits gives ~3.94B tokens/$5 on Lite (~5.26B on Starter-Max); no zero data retention (ZDR) — 1214 providers retain and train on inputs (consent required)"
   },
   {
     "name": "UnoRouter Scale",
     "provider": "UnoRouter",
     "pricePerMonth": 100,
     "tokensPer5Worst": 941000000,
-    "tokensPer5Best": 6724000000,
+    "tokensPer5Best": 5256000000,
     "weeklyCap": "$200/month credit delivered $50/week, expires weekly, no carryover (no rollover)",
     "tpsOfficial": "",
     "tpsLive": "152 tokens/s · 9.5s time to first token (TTFT; 7-day average)",
@@ -1806,15 +1806,15 @@
     ],
     "yearlyDiscount": "None",
     "source": "https://unorouter.com/en/pricing",
-    "lastChecked": "2026-12-29",
-    "notes": "Weekly credit expires with no carryover (no rollover); seller prices fluctuate, no fixed worst case; no zero data retention (ZDR) — 1214 providers retain and train on inputs (consent required)"
+    "lastChecked": "2026-12-31",
+    "notes": "Weekly credit expires with no carryover (no rollover); seller prices fluctuate, no fixed worst case; best-price seller (UnoRouter official, 2026-12-31): a7-supplier-id-2203-7483 at $0.008/M input / $0.03/M output / $0.0005/M cached, cache hit 4.88%; best-cache-hit seller (UnoRouter official, 2026-12-31): a7-supplier-id-2419-7673 at $0.01/M input / $0.04/M output / $0.0008/M cached, cache hit 92.20% (highest listed $0.09/$0.30/$0.006; official live catalog: api.unorouter.com/api/pricing/catalog/model?model=deepseek-v4.1-flash-1214); best case across all sellers on their own official cache hits gives ~3.94B tokens/$5 on Lite (~5.26B on Starter-Max); no zero data retention (ZDR) — 1214 providers retain and train on inputs (consent required)"
   },
   {
     "name": "UnoRouter Max",
     "provider": "UnoRouter",
     "pricePerMonth": 200,
     "tokensPer5Worst": 941000000,
-    "tokensPer5Best": 6724000000,
+    "tokensPer5Best": 5256000000,
     "weeklyCap": "$400/month credit delivered $100/week, expires weekly, no carryover (no rollover)",
     "tpsOfficial": "",
     "tpsLive": "152 tokens/s · 9.5s time to first token (TTFT; 7-day average)",
@@ -1825,8 +1825,8 @@
     ],
     "yearlyDiscount": "None",
     "source": "https://unorouter.com/en/pricing",
-    "lastChecked": "2026-12-29",
-    "notes": "Weekly credit expires with no carryover (no rollover); seller prices fluctuate, no fixed worst case; no zero data retention (ZDR) — 1214 providers retain and train on inputs (consent required)"
+    "lastChecked": "2026-12-31",
+    "notes": "Weekly credit expires with no carryover (no rollover); seller prices fluctuate, no fixed worst case; best-price seller (UnoRouter official, 2026-12-31): a7-supplier-id-2203-7483 at $0.008/M input / $0.03/M output / $0.0005/M cached, cache hit 4.88%; best-cache-hit seller (UnoRouter official, 2026-12-31): a7-supplier-id-2419-7673 at $0.01/M input / $0.04/M output / $0.0008/M cached, cache hit 92.20% (highest listed $0.09/$0.30/$0.006; official live catalog: api.unorouter.com/api/pricing/catalog/model?model=deepseek-v4.1-flash-1214); best case across all sellers on their own official cache hits gives ~3.94B tokens/$5 on Lite (~5.26B on Starter-Max); no zero data retention (ZDR) — 1214 providers retain and train on inputs (consent required)"
   },
   {
     "name": "Openscale Unlimited",

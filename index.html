@@ -175,7 +175,7 @@
         <div>
           <h2>Tokens per <span class="unit-price">$5</span> at full use</h2>
           <p>We assume you use the full allowance before it resets. Divide the usable monthly tokens by the monthly price in US dollars, then multiply by five to get tokens per $5. For $10, double that result. We exclude annual discounts.</p>
-          <p>The sliders show shares of all tokens. We start with 97% cached input, 2% fresh input and 1% output. For plans that charge by token type, we adjust the estimate by how much your mix costs at that plan’s rates.</p>
+          <p>The sliders show shares of all tokens. We start with 97% cached input, 2% fresh input and 1% output. For plans that charge by token type, we adjust the estimate by how much your mix costs at that plan’s rates. UnoRouter’s best case is the exception: it uses the measured best seller’s rates (2026-12-31) and assumes no more than 92.20% of input is cached, while its worst case uses the highest listed seller’s rates at your mix.</p>
           <p>When prices vary by time of day, the worst case uses peak rates and the best case uses off-peak rates.</p>
           <p>The chart starts with the highest worst-case estimate. The solid bar shows the worst case, and stripes extend to the best case. If both estimates agree, the bar is solid. Plans without a comparable estimate show N/A and have no rank.</p>
           <p>Select a plan name to compare the provider’s tiers. Open Details for usage limits, notes and a link to the official plan.</p>
@@ -281,7 +281,7 @@
     </div>
   </dialog>
   <footer class="wrap">
-    <span>The CSV includes every plan, full model lists and estimates per $5 at the default mix.</span>
+    <span>The CSV includes every plan, full model lists and estimates per $5 as published.</span>
     <span class="credit">Model by <a href="https://www.deepseek.com">DeepSeek</a></span>
     <a href="#top">Back to top <svg class="icon" aria-hidden="true"><use href="icons.svg#arrow"/></svg></a>
   </footer>
