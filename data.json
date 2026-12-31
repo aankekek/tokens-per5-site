@@ -2053,7 +2053,7 @@
     "tokensPer5Best": 2118000000,
     "weeklyCap": "$21.85/30 days usage budget at OakLM's own rates, no rollover; no 5-hour or weekly window",
     "tpsOfficial": "",
-    "tpsLive": "",
+    "tpsLive": "91 tokens/s at 16:20 UTC · output tokens/s incl. waiting & thinking; median of latest ≤50 longer answers, updates hourly; 16:51 UTC recheck: /models speed blank (OakLM /models, 2026-12-31)",
     "tpsReported": "~65 tok/s over whole calls, waiting included (self-measured)",
     "models": [
       "DeepSeek V4.1 Flash 1214",
@@ -2071,7 +2071,7 @@
     "yearlyDiscount": "None",
     "source": "https://oaklm.com/pricing",
     "lastChecked": "2026-12-31",
-    "notes": "Flat 24/7: $0.018/$0.0015/$0.09 per 1M (input/cached/output); opened in December 2026; OakLM stores no prompts, upstream providers may (no ZDR); 1M context; text only"
+    "notes": "Flat 24/7: $0.018/$0.0015/$0.09 per 1M (input/cached/output); opened in December 2026; no ZDR — OakLM stores no prompts/responses (metadata only), but upstream providers/resellers may retain content: 1214/V4 Pro 0813/GLM 5.3 fall back to resellers; GLM 5.4 + 7 others always via marketplace, and GLM 5.4 requests private-listed operators, retention unconfirmed; operator legal entity/country and inference region unpublished; refunds final except duplicate/excess payment, missing access/credit, wrong charge or non-delivery; 1M context; reads pictures + text on all models except DeepSeek V4 Pro 0813 and GLM 5.3 (text-only), per docs/FAQ/prices.json; PNG/JPEG/WebP/GIF base64 only ≤5 MB each; pictures billed as ordinary input tokens (no per-image surcharge published, image cache eligibility unstated), no image URLs/PDF/audio/video, text output only, live image API unverified (models.dev PR #17656 still claims HTTP 400); no SLA/status page; 429/503 when busy, no model substitution; operator self-reports few paying customers and recent outages"
   },
   {
     "name": "OakLM Canopy",
@@ -2081,7 +2081,7 @@
     "tokensPer5Best": 2118000000,
     "weeklyCap": "$56.35/30 days usage budget at OakLM's own rates, no rollover; no 5-hour or weekly window",
     "tpsOfficial": "",
-    "tpsLive": "",
+    "tpsLive": "91 tokens/s at 16:20 UTC · output tokens/s incl. waiting & thinking; median of latest ≤50 longer answers, updates hourly; 16:51 UTC recheck: /models speed blank (OakLM /models, 2026-12-31)",
     "tpsReported": "~65 tok/s over whole calls, waiting included (self-measured)",
     "models": [
       "DeepSeek V4.1 Flash 1214",
@@ -2099,7 +2099,7 @@
     "yearlyDiscount": "None",
     "source": "https://oaklm.com/pricing",
     "lastChecked": "2026-12-31",
-    "notes": "Flat 24/7: $0.018/$0.0015/$0.09 per 1M (input/cached/output); opened in December 2026; OakLM stores no prompts, upstream providers may (no ZDR); 1M context; text only"
+    "notes": "Flat 24/7: $0.018/$0.0015/$0.09 per 1M (input/cached/output); opened in December 2026; no ZDR — OakLM stores no prompts/responses (metadata only), but upstream providers/resellers may retain content: 1214/V4 Pro 0813/GLM 5.3 fall back to resellers; GLM 5.4 + 7 others always via marketplace, and GLM 5.4 requests private-listed operators, retention unconfirmed; operator legal entity/country and inference region unpublished; refunds final except duplicate/excess payment, missing access/credit, wrong charge or non-delivery; 1M context; reads pictures + text on all models except DeepSeek V4 Pro 0813 and GLM 5.3 (text-only), per docs/FAQ/prices.json; PNG/JPEG/WebP/GIF base64 only ≤5 MB each; pictures billed as ordinary input tokens (no per-image surcharge published, image cache eligibility unstated), no image URLs/PDF/audio/video, text output only, live image API unverified (models.dev PR #17656 still claims HTTP 400); no SLA/status page; 429/503 when busy, no model substitution; operator self-reports few paying customers and recent outages"
   },
   {
     "name": "OakLM Summit",
@@ -2109,7 +2109,7 @@
     "tokensPer5Best": 2118000000,
     "weeklyCap": "$113.85/30 days usage budget at OakLM's own rates, no rollover; no 5-hour or weekly window",
     "tpsOfficial": "",
-    "tpsLive": "",
+    "tpsLive": "91 tokens/s at 16:20 UTC · output tokens/s incl. waiting & thinking; median of latest ≤50 longer answers, updates hourly; 16:51 UTC recheck: /models speed blank (OakLM /models, 2026-12-31)",
     "tpsReported": "~65 tok/s over whole calls, waiting included (self-measured)",
     "models": [
       "DeepSeek V4.1 Flash 1214",
@@ -2127,6 +2127,6 @@
     "yearlyDiscount": "None",
     "source": "https://oaklm.com/pricing",
     "lastChecked": "2026-12-31",
-    "notes": "Flat 24/7: $0.018/$0.0015/$0.09 per 1M (input/cached/output); opened in December 2026; OakLM stores no prompts, upstream providers may (no ZDR); 1M context; text only"
+    "notes": "Flat 24/7: $0.018/$0.0015/$0.09 per 1M (input/cached/output); opened in December 2026; no ZDR — OakLM stores no prompts/responses (metadata only), but upstream providers/resellers may retain content: 1214/V4 Pro 0813/GLM 5.3 fall back to resellers; GLM 5.4 + 7 others always via marketplace, and GLM 5.4 requests private-listed operators, retention unconfirmed; operator legal entity/country and inference region unpublished; refunds final except duplicate/excess payment, missing access/credit, wrong charge or non-delivery; 1M context; reads pictures + text on all models except DeepSeek V4 Pro 0813 and GLM 5.3 (text-only), per docs/FAQ/prices.json; PNG/JPEG/WebP/GIF base64 only ≤5 MB each; pictures billed as ordinary input tokens (no per-image surcharge published, image cache eligibility unstated), no image URLs/PDF/audio/video, text output only, live image API unverified (models.dev PR #17656 still claims HTTP 400); no SLA/status page; 429/503 when busy, no model substitution; operator self-reports few paying customers and recent outages"
   }
 ]
