@@ -62,7 +62,8 @@ const providerLocations = new Map([
     ['Openscale', { operator: "AFG Ventura Teknologi Pte Ltd (operator; 1214 host unpublished)" }],
     ['xKiro', { operator: "Vietnam (XKIRO Household Business, Bac Ninh; 1214 host unpublished)" }],
     ['OMP Pass', { operator: "US (fal – Features & Labels, Inc., San Francisco; 1214 host unpublished)" }],
-    ['BujuanTools', { operator: "1214 host unpublished" }]
+    ['BujuanTools', { operator: "1214 host unpublished" }],
+    ['OakLM', { operator: "1214 host unpublished (upstream inference providers unnamed; operator location unpublished)" }]
   ]);
 
 function hostLocation(provider) {

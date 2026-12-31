@@ -147,7 +147,8 @@
     "UnoRouter": "Subscription credit is delivered weekly and expires weekly with no carryover (no rollover); seller prices fluctuate, so tokens per $5 can change. Best-price seller (UnoRouter official, 2026-12-31): a7-supplier-id-2203-7483 at $0.008/M input / $0.03/M output / $0.0005/M cached, cache hit 4.88%. Best-cache-hit seller: a7-supplier-id-2419-7673 at $0.01/M input / $0.04/M output / $0.0008/M cached, cache hit 92.20%. Best case across all sellers on their own officially published cache hits: ~3.94B tokens/$5 on Lite (~5.26B on Starter-Max).",
     "Openscale": "Unlimited tiers are Lite $29/month: 2 agents (concurrent), Plus $59/month: 4 agents (concurrent), Pro $119/month: 8 agents (concurrent), and Crew $239/month: 16 agents (concurrent), all on DeepSeek V4.1 Flash with no token limit.",
     "xKiro": "Paid plans include DeepSeek V4.1 Flash 1214; usage limits reset every 5 hours, 7 days and month.",
-    "OMP Pass": "One shared usage pool across four models; headline rates require 3 months prepaid."
+    "OMP Pass": "One shared usage pool across four models; headline rates require 3 months prepaid.",
+    "OakLM": "Three 30-day plans (Forest $19, Canopy $49, Summit $99) add a 15% usage budget ($21.85/$56.35/$113.85) spent at OakLM's flat 24/7 rates, expiring at term end with no rollover and no 5-hour or weekly window. Prepaid credit from $5 never expires and is not a subscription (not charted). OakLM stores no prompts/responses, but upstream providers/resellers may retain content (no ZDR); Canopy/Summit Promo spare-capacity gift is outside the plan budget and excluded."
   };
 
 
