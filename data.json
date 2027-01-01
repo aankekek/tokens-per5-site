@@ -1822,7 +1822,7 @@
     "yearlyDiscount": "None",
     "source": "https://unorouter.com/en/pricing",
     "lastChecked": "2026-12-31",
-    "notes": "Weekly credit expires with no carryover (no rollover); seller prices fluctuate, no fixed worst case; best-price seller (UnoRouter official, 2026-12-31): a7-supplier-id-2203-7483 at $0.008/M input / $0.03/M output / $0.0005/M cached, cache hit 4.88%; best-cache-hit seller (UnoRouter official, 2026-12-31): a7-supplier-id-2419-7673 at $0.01/M input / $0.04/M output / $0.0008/M cached, cache hit 92.20% (highest listed $0.09/$0.30/$0.006; official live catalog: api.unorouter.com/api/pricing/catalog/model?model=deepseek-v4.1-flash-1214); best case across all sellers on their own official cache hits gives ~3.94B tokens/$5 on Lite (~5.26B on Starter-Max); no zero data retention (ZDR) — 1214 providers retain and train on inputs (consent required)"
+    "notes": "Seller groups change daily, Dec 31 best seller gone Jan 1; best cache hit seller, Dec 31: $0.01/M input, $0.0008/M cached, $0.04/M output, 92.20% hit, gone Jan 1; best price seller, Dec 31: $0.008/M input, $0.0005/M cached, $0.03/M output, 4.88% hit, gone Jan 1; best cache hit today, Jan 1: tk1-s119-2213, $0.03/M input, $0.0022/M cached, $0.11/M output, 48.07% hit; prices span $0.008–$0.09/M input, check live pricing first; auto routing seller by default, pinning Seller group still auto-routes within group pin, subscription unverified; weekly credit expires, no rollover; low cache hit means fewer tokens than chart; no zero data retention (ZDR) — 1214 providers retain and train on inputs (consent required)"
   },
   {
     "name": "UnoRouter Starter",
@@ -1843,7 +1843,7 @@
     "yearlyDiscount": "None",
     "source": "https://unorouter.com/en/pricing",
     "lastChecked": "2026-12-31",
-    "notes": "Weekly credit expires with no carryover (no rollover); seller prices fluctuate, no fixed worst case; best-price seller (UnoRouter official, 2026-12-31): a7-supplier-id-2203-7483 at $0.008/M input / $0.03/M output / $0.0005/M cached, cache hit 4.88%; best-cache-hit seller (UnoRouter official, 2026-12-31): a7-supplier-id-2419-7673 at $0.01/M input / $0.04/M output / $0.0008/M cached, cache hit 92.20% (highest listed $0.09/$0.30/$0.006; official live catalog: api.unorouter.com/api/pricing/catalog/model?model=deepseek-v4.1-flash-1214); best case across all sellers on their own official cache hits gives ~3.94B tokens/$5 on Lite (~5.26B on Starter-Max); no zero data retention (ZDR) — 1214 providers retain and train on inputs (consent required)"
+    "notes": "Seller groups change daily, Dec 31 best seller gone Jan 1; best cache hit seller, Dec 31: $0.01/M input, $0.0008/M cached, $0.04/M output, 92.20% hit, gone Jan 1; best price seller, Dec 31: $0.008/M input, $0.0005/M cached, $0.03/M output, 4.88% hit, gone Jan 1; best cache hit today, Jan 1: tk1-s119-2213, $0.03/M input, $0.0022/M cached, $0.11/M output, 48.07% hit; prices span $0.008–$0.09/M input, check live pricing first; auto routing seller by default, pinning Seller group still auto-routes within group pin, subscription unverified; weekly credit expires, no rollover; low cache hit means fewer tokens than chart; no zero data retention (ZDR) — 1214 providers retain and train on inputs (consent required)"
   },
   {
     "name": "UnoRouter Pro",
@@ -1864,7 +1864,7 @@
     "yearlyDiscount": "None",
     "source": "https://unorouter.com/en/pricing",
     "lastChecked": "2026-12-31",
-    "notes": "Weekly credit expires with no carryover (no rollover); seller prices fluctuate, no fixed worst case; best-price seller (UnoRouter official, 2026-12-31): a7-supplier-id-2203-7483 at $0.008/M input / $0.03/M output / $0.0005/M cached, cache hit 4.88%; best-cache-hit seller (UnoRouter official, 2026-12-31): a7-supplier-id-2419-7673 at $0.01/M input / $0.04/M output / $0.0008/M cached, cache hit 92.20% (highest listed $0.09/$0.30/$0.006; official live catalog: api.unorouter.com/api/pricing/catalog/model?model=deepseek-v4.1-flash-1214); best case across all sellers on their own official cache hits gives ~3.94B tokens/$5 on Lite (~5.26B on Starter-Max); no zero data retention (ZDR) — 1214 providers retain and train on inputs (consent required)"
+    "notes": "Seller groups change daily, Dec 31 best seller gone Jan 1; best cache hit seller, Dec 31: $0.01/M input, $0.0008/M cached, $0.04/M output, 92.20% hit, gone Jan 1; best price seller, Dec 31: $0.008/M input, $0.0005/M cached, $0.03/M output, 4.88% hit, gone Jan 1; best cache hit today, Jan 1: tk1-s119-2213, $0.03/M input, $0.0022/M cached, $0.11/M output, 48.07% hit; prices span $0.008–$0.09/M input, check live pricing first; auto routing seller by default, pinning Seller group still auto-routes within group pin, subscription unverified; weekly credit expires, no rollover; low cache hit means fewer tokens than chart; no zero data retention (ZDR) — 1214 providers retain and train on inputs (consent required)"
   },
   {
     "name": "UnoRouter Scale",
@@ -1885,7 +1885,7 @@
     "yearlyDiscount": "None",
     "source": "https://unorouter.com/en/pricing",
     "lastChecked": "2026-12-31",
-    "notes": "Weekly credit expires with no carryover (no rollover); seller prices fluctuate, no fixed worst case; best-price seller (UnoRouter official, 2026-12-31): a7-supplier-id-2203-7483 at $0.008/M input / $0.03/M output / $0.0005/M cached, cache hit 4.88%; best-cache-hit seller (UnoRouter official, 2026-12-31): a7-supplier-id-2419-7673 at $0.01/M input / $0.04/M output / $0.0008/M cached, cache hit 92.20% (highest listed $0.09/$0.30/$0.006; official live catalog: api.unorouter.com/api/pricing/catalog/model?model=deepseek-v4.1-flash-1214); best case across all sellers on their own official cache hits gives ~3.94B tokens/$5 on Lite (~5.26B on Starter-Max); no zero data retention (ZDR) — 1214 providers retain and train on inputs (consent required)"
+    "notes": "Seller groups change daily, Dec 31 best seller gone Jan 1; best cache hit seller, Dec 31: $0.01/M input, $0.0008/M cached, $0.04/M output, 92.20% hit, gone Jan 1; best price seller, Dec 31: $0.008/M input, $0.0005/M cached, $0.03/M output, 4.88% hit, gone Jan 1; best cache hit today, Jan 1: tk1-s119-2213, $0.03/M input, $0.0022/M cached, $0.11/M output, 48.07% hit; prices span $0.008–$0.09/M input, check live pricing first; auto routing seller by default, pinning Seller group still auto-routes within group pin, subscription unverified; weekly credit expires, no rollover; low cache hit means fewer tokens than chart; no zero data retention (ZDR) — 1214 providers retain and train on inputs (consent required)"
   },
   {
     "name": "UnoRouter Max",
@@ -1906,7 +1906,7 @@
     "yearlyDiscount": "None",
     "source": "https://unorouter.com/en/pricing",
     "lastChecked": "2026-12-31",
-    "notes": "Weekly credit expires with no carryover (no rollover); seller prices fluctuate, no fixed worst case; best-price seller (UnoRouter official, 2026-12-31): a7-supplier-id-2203-7483 at $0.008/M input / $0.03/M output / $0.0005/M cached, cache hit 4.88%; best-cache-hit seller (UnoRouter official, 2026-12-31): a7-supplier-id-2419-7673 at $0.01/M input / $0.04/M output / $0.0008/M cached, cache hit 92.20% (highest listed $0.09/$0.30/$0.006; official live catalog: api.unorouter.com/api/pricing/catalog/model?model=deepseek-v4.1-flash-1214); best case across all sellers on their own official cache hits gives ~3.94B tokens/$5 on Lite (~5.26B on Starter-Max); no zero data retention (ZDR) — 1214 providers retain and train on inputs (consent required)"
+    "notes": "Seller groups change daily, Dec 31 best seller gone Jan 1; best cache hit seller, Dec 31: $0.01/M input, $0.0008/M cached, $0.04/M output, 92.20% hit, gone Jan 1; best price seller, Dec 31: $0.008/M input, $0.0005/M cached, $0.03/M output, 4.88% hit, gone Jan 1; best cache hit today, Jan 1: tk1-s119-2213, $0.03/M input, $0.0022/M cached, $0.11/M output, 48.07% hit; prices span $0.008–$0.09/M input, check live pricing first; auto routing seller by default, pinning Seller group still auto-routes within group pin, subscription unverified; weekly credit expires, no rollover; low cache hit means fewer tokens than chart; no zero data retention (ZDR) — 1214 providers retain and train on inputs (consent required)"
   },
   {
     "name": "Openscale Unlimited",
