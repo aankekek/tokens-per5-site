@@ -29,7 +29,8 @@ const zdrProviders = new Set([
 ]);
 const chartFilters = {
   zdr: plan => zdrProviders.has(plan.provider),
-  flat: plan => plan.tokensPer5Best !== 0 && plan.tokensPer5Worst === plan.tokensPer5Best,
+  // UnoRouter's equal cases are worst-only by design, not a flat 24/7 rate.
+  flat: plan => plan.tokensPer5Best !== 0 && plan.tokensPer5Worst === plan.tokensPer5Best && plan.provider !== "UnoRouter",
   under10: plan => plan.pricePerMonth > 0 && plan.pricePerMonth <= 10,
   available: plan => plan.tokensPer5Best !== 0 && !isProvisional(plan)
     && plan.name !== "RouterPlus Pass" && plan.name !== "RouterPlus Pass Plus"
