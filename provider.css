@@ -26,6 +26,7 @@
   align-items: center;
 }
 .breadcrumb { margin-bottom: 24px; color: var(--muted); font-size: .875rem; }
+.breadcrumb a { transition: color calc(.15s * var(--bt-pace)) ease; }
 .breadcrumb a:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 4px; }
 .breadcrumb .sep { color: #8393ad; }
 .breadcrumb [aria-current] { color: var(--ink); }

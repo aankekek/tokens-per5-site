@@ -10,7 +10,8 @@ let tokenMix = defaultMix;
 let dragActive = false;
 let customMixActive = false;
 let barsFlowStop = null;
-let tableFlowStop = null;
+let tableMotionEnabled = false;
+let chartValuesReady = false;
 
 function setBarsFlow(on) {
   if (on && !barsFlowStop && window.BT) barsFlowStop = window.BT.flow($("bars"));
@@ -21,11 +22,7 @@ function setBarsFlow(on) {
 }
 
 function setTableFlow(on) {
-  if (on && !tableFlowStop && window.BT) tableFlowStop = window.BT.flow($("rows"));
-  else if (!on && tableFlowStop) {
-    tableFlowStop();
-    tableFlowStop = null;
-  }
+  tableMotionEnabled = Boolean(on);
 }
 
 function setFlows(on) {
@@ -159,6 +156,7 @@ function closeProviderGroup(returnFocus = false, animate = true) {
   for (const panel of panels) {
     if (panel.dataset.closing !== undefined) continue;
     panel.dataset.closing = "";
+    panel.inert = true;
     if (animate && window.BT) {
       window.BT.show(panel, false);
       panel._removeTimer = setTimeout(() => {
@@ -204,6 +202,7 @@ function openProviderGroup(provider, animate = true) {
       panel._removeTimer = null;
     }
     delete panel.dataset.closing;
+    panel.inert = false;
   } else {
     panel = element("div", "dir-tiers");
     panel.dataset.provider = provider;
@@ -370,15 +369,15 @@ function initTokenMix() {
   function changeMix(mix) {
     applyMix(mix);
     saveMix();
-    drawChart();
-    drawTable();
+    const animateValues = !dragActive;
+    drawChart(animateValues);
+    drawTable(animateValues);
   }
 
   function endDrag() {
     if (!dragActive) return;
     dragActive = false;
     $("rankings").classList.remove("is-dragging");
-    setFlows(true);
   }
 
   inputs.forEach((input, i) => {
@@ -398,8 +397,6 @@ function initTokenMix() {
       if (dragging !== dragActive) {
         dragActive = dragging;
         $("rankings").classList.toggle("is-dragging", dragging);
-        if (dragging) setFlows(false);
-        else setFlows(true);
       }
       changeMix(mix);
     });
@@ -445,6 +442,7 @@ function createChartRow(plan) {
     label.lastElementChild.append(" ", element("span", "badge-provisional", "Provisional"));
   }
 
+  item.dataset.planId = planId;
   const position = element("span", "rank", "—");
   if (!plan.tokensPer5Best) position.setAttribute("aria-hidden", "true");
   const monthly = element("span", "monthly", price(plan.pricePerMonth));
@@ -470,16 +468,18 @@ function createChartRow(plan) {
   return { item, link, position, range, solid, worst, best, worstNum, bestNum };
 }
 
-function drawChart() {
+function drawChart(animateValues = Boolean(window.__unitAnimate)) {
   const filters = [...activeFilters].map(key => chartFilters[key]);
   const visible = plans.filter(plan => filters.every(matches => matches(plan)));
   for (const chip of filterChips) {
     chip.setAttribute("aria-pressed", String(activeFilters.has(chip.dataset.filter)));
   }
   $("filters-toggle").classList.toggle("has-filters", filters.length > 0);
-  $("filter-total").textContent = filters.length ? String(filters.length) : "";
+  if (filters.length) {
+    $("filter-total").textContent = String(filters.length);
+    $("filter-count").textContent = `Showing ${visible.length} of ${plans.length} plans`;
+  }
   $("filter-summary").toggleAttribute("data-open", filters.length > 0);
-  $("filter-count").textContent = filters.length ? `Showing ${visible.length} of ${plans.length} plans` : "";
   const chartEmpty = $("chart-empty");
   if (window.BT) window.BT.show(chartEmpty, visible.length === 0);
   else chartEmpty.hidden = visible.length > 0;
@@ -501,12 +501,12 @@ function drawChart() {
   $("axis").replaceChildren(...[0, 1, 2, 3, 4].map(i => element("span", "", tokens(max * multiplier * i / 4))));
   $("bars").setAttribute("aria-label", "Plans sorted by " + $("ranking").selectedOptions[0].text);
 
-  const animateValues = Boolean(window.__unitAnimate);
   let rank = 0;
   const widths = [];
   const items = ranked.map(plan => {
     if (!chartRows.has(plan)) chartRows.set(plan, createChartRow(plan));
-    const { item, link, position, range, solid, worstNum, bestNum } = chartRows.get(plan);
+    const entry = chartRows.get(plan);
+    const { item, link, position, range, solid } = entry;
     const hasEstimate = plan.tokensPer5Best !== 0;
     const isUnlimited = plan.tokensPer5Best < 0;
     const unitLabel = price(5 * multiplier);
@@ -526,11 +526,16 @@ function drawChart() {
     const worstText = tokenEstimate(plan.tokensPer5Worst);
     const bestText = tokenEstimate(plan.tokensPer5Best);
     if (animateValues && window.BT && window.BT.swap) {
-      window.BT.swap(worstNum, worstText);
-      window.BT.swap(bestNum, bestText);
+      window.BT.swap(entry.worstNum, worstText);
+      window.BT.swap(entry.bestNum, bestText);
     } else {
-      worstNum.textContent = worstText;
-      bestNum.textContent = bestText;
+      // Swap on a fresh span when writing directly, so swap()'s memory never goes stale.
+      for (const [key, text] of [["worstNum", worstText], ["bestNum", bestText]]) {
+        if (entry[key].textContent === text) continue;
+        const fresh = element("span", "num", text);
+        entry[key].replaceWith(fresh);
+        entry[key] = fresh;
+      }
     }
     return item;
   });
@@ -569,6 +574,55 @@ const extraFields = [
   ["notes", "Notes"]
 ];
 
+const sortWrapShowing = new WeakMap();
+
+function showSortWrap(on) {
+  const el = $("table-sort-wrap");
+  const running = sortWrapShowing.get(el);
+  if (running ? running.on === on : !el.hidden === on) return;
+  const pace = motionPace();
+  if (!window.BT || matchMedia("(prefers-reduced-motion: reduce)").matches || pace <= .01) {
+    running?.move.cancel();
+    sortWrapShowing.delete(el);
+    el.hidden = !on;
+    return;
+  }
+  const wasHidden = el.hidden;
+  const computed = getComputedStyle(el);
+  const curW = wasHidden ? 0 : el.getBoundingClientRect().width;
+  const curH = wasHidden ? 0 : el.getBoundingClientRect().height;
+  const curOpacity = wasHidden ? 0 : parseFloat(computed.opacity);
+  const curMarginInline = wasHidden ? 0 : parseFloat(computed.marginInlineStart) || 0;
+  const curMarginBlock = wasHidden ? 0 : parseFloat(computed.marginBlockStart) || 0;
+  running?.move.cancel();
+  sortWrapShowing.delete(el);
+  el.hidden = false;
+  const grid = matchMedia("(max-width: 1020px)").matches;
+  const toolbarStyle = getComputedStyle(el.parentElement);
+  const gap = parseFloat(grid ? toolbarStyle.rowGap : toolbarStyle.columnGap) || 20;
+  const full = el.getBoundingClientRect();
+  const ease = getComputedStyle(document.documentElement).getPropertyValue("--bt-ease").trim() || "cubic-bezier(.2, .7, .2, 1)";
+  let frames;
+  if (grid) {
+    const openFrame = { height: full.height + "px", marginTop: "0px", opacity: 1, overflow: "clip", boxSizing: "border-box" };
+    const shutFrame = { height: "0px", marginTop: -gap + "px", opacity: 0, overflow: "clip", boxSizing: "border-box" };
+    const from = { height: curH + "px", marginTop: curMarginBlock + "px", opacity: curOpacity, overflow: "clip", boxSizing: "border-box" };
+    frames = on ? [wasHidden ? shutFrame : from, openFrame] : [from, shutFrame];
+  } else {
+    const openFrame = { width: full.width + "px", marginLeft: "0px", opacity: 1, overflow: "clip", boxSizing: "border-box" };
+    const shutFrame = { width: "0px", marginLeft: -gap + "px", opacity: 0, overflow: "clip", boxSizing: "border-box" };
+    const from = { width: curW + "px", marginLeft: curMarginInline + "px", opacity: curOpacity, overflow: "clip", boxSizing: "border-box" };
+    frames = on ? [wasHidden ? shutFrame : from, openFrame] : [from, shutFrame];
+  }
+  const move = el.animate(frames, { duration: 200 * pace, easing: ease });
+  sortWrapShowing.set(el, { on, move });
+  move.onfinish = () => {
+    if (sortWrapShowing.get(el)?.move !== move) return;
+    sortWrapShowing.delete(el);
+    el.hidden = !on;
+  };
+}
+
 const plansBodyShowing = new WeakMap();
 
 function showPlansBody(on) {
@@ -597,7 +651,7 @@ function showPlansBody(on) {
   const shown = { height: openHeight + "px", opacity: 1, overflow: "clip", boxSizing: "border-box" };
   const hiddenState = { height: 0, minHeight: 0, paddingBlock: 0, marginBlock: 0, borderBlockWidth: 0, opacity: 0, overflow: "clip", boxSizing: "border-box" };
   const now = { ...shown, height: currentHeight + "px", opacity: currentOpacity };
-  const move = el.animate(on ? [now, shown] : [now, hiddenState], { duration: 200 * pace, easing: ease });
+  const move = el.animate(on ? [now, shown] : [now, hiddenState], { duration: 280 * pace, easing: ease });
   plansBodyShowing.set(el, { on, move });
   move.onfinish = () => {
     if (plansBodyShowing.get(el)?.move !== move) return;
@@ -612,9 +666,11 @@ function setPlansOpen(open, animate = true) {
   const body = $("plans-body");
   const sortWrap = $("table-sort-wrap");
   if (animate && window.BT) {
-    window.BT.show(sortWrap, plansOpen);
+    showSortWrap(plansOpen);
     showPlansBody(plansOpen);
   } else {
+    sortWrapShowing.get(sortWrap)?.move.cancel();
+    sortWrapShowing.delete(sortWrap);
     plansBodyShowing.get(body)?.move.cancel();
     plansBodyShowing.delete(body);
     sortWrap.hidden = !plansOpen;
@@ -659,7 +715,7 @@ function initTable() {
 }
 
 function revealPlan(id) {
-  if (!plansOpen) setPlansOpen(true);
+  if (!plansOpen) setPlansOpen(true, false);
   if (!$(id)) {
     $("search").value = "";
     drawTable();
@@ -725,9 +781,19 @@ function createTableRow(plan) {
   return entry;
 }
 
-function updateTableRowTokens(entry, plan) {
+function updateTableRowTokens(entry, plan, animate = false) {
+  const tableVisible = plansOpen && !$("plans-body").hidden;
   for (const key of ["tokensPer5Worst", "tokensPer5Best"]) {
-    entry.cells[key].textContent = tokenEstimate(plan[key]);
+    const text = tokenEstimate(plan[key]);
+    if (animate && tableVisible && window.BT?.swap) {
+      window.BT.swap(entry.cells[key], text);
+    } else if (entry.cells[key].textContent !== text) {
+      // Fresh cell on a direct write keeps swap()'s memory in sync with what is shown.
+      const fresh = entry.cells[key].cloneNode(false);
+      fresh.textContent = text;
+      entry.cells[key].replaceWith(fresh);
+      entry.cells[key] = fresh;
+    }
     if (plan[key] < 0) entry.cells[key].setAttribute("aria-describedby", "infinity-note-table");
     else entry.cells[key].removeAttribute("aria-describedby");
   }
@@ -744,7 +810,7 @@ function setExpanded(entry, expanded, animate = true) {
 
 let tableWrapAnim = null;
 
-function drawTable() {
+function drawTable(animateValues = Boolean(window.__unitAnimate)) {
   const query = $("search").value.trim().toLowerCase();
   const matches = values => values.join(" ").toLowerCase().includes(query);
   const inDetails = new Set();
@@ -777,47 +843,154 @@ function drawTable() {
   if (window.BT) window.BT.show(empty, visible.length === 0);
   else empty.hidden = visible.length > 0;
   $("table-sort").value = key;
-  $("direction").textContent = descending ? "Descending ↓" : "Ascending ↑";
+  const directionText = descending ? "Descending ↓" : "Ascending ↑";
+  const direction = $("direction");
+  if (direction.textContent !== directionText) {
+    if (chartValuesReady && window.BT?.swap) window.BT.swap(direction, directionText);
+    else direction.textContent = directionText;
+  }
   const rows = $("rows");
   const orderedNodes = [];
   for (const plan of sorted(visible, key, descending)) {
     const entry = tableRows.get(plan) || createTableRow(plan);
-    updateTableRowTokens(entry, plan);
+    updateTableRowTokens(entry, plan, animateValues);
     const shouldOpen = inDetails.has(plan) || expandedPlans.has(plan);
     const isOpen = entry.button.getAttribute("aria-expanded") === "true";
     if (shouldOpen !== isOpen) setExpanded(entry, shouldOpen, false);
     orderedNodes.push(entry.row, entry.info);
   }
-  // Rows that left the view are taken out of the table (flow fades them where they were).
+  // Keep row elements and animate them by hand: a table row ghost must keep its column widths.
   if (tableLightRow && !tableLightRow.isConnected) moveTableLight(null);
-  if (orderedNodes.length !== rows.childElementCount || orderedNodes.some((node, i) => rows.children[i] !== node)) {
-    const wrap = $("table-wrap");
-    const oldHeight = wrap.getBoundingClientRect().height;
-    tableWrapAnim?.cancel();
-    tableWrapAnim = null;
-    rows.replaceChildren(...orderedNodes);
-    const newHeight = wrap.getBoundingClientRect().height;
-    if (tableFlowStop && window.BT && Math.abs(newHeight - oldHeight) > 1.5 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const pace = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bt-pace")) || 1;
-      if (pace > .01) {
-        const ease = getComputedStyle(document.documentElement).getPropertyValue("--bt-ease").trim() || "cubic-bezier(.2, .7, .2, 1)";
-        const top = wrap.getBoundingClientRect().top;
-        const footer = document.querySelector("footer");
-        const cap = Math.max(180, innerHeight - top + (footer?.getBoundingClientRect().height || 0) + 48);
-        const target = newHeight > oldHeight ? Math.min(newHeight, cap) : newHeight;
-        tableWrapAnim = wrap.animate(
-          [{ height: oldHeight + "px", overflow: "clip", boxSizing: "border-box" }, { height: target + "px", overflow: "clip", boxSizing: "border-box" }],
-          { duration: 280 * pace, easing: ease }
-        );
-        tableWrapAnim.onfinish = () => {
-          if (tableWrapAnim) tableWrapAnim = null;
-        };
+  const wrap = $("table-wrap");
+  const current = [...rows.children];
+  const currentRects = new Map();
+  for (const el of current) {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) currentRects.set(el, r);
+  }
+  const oldHeight = wrap.getBoundingClientRect().height;
+  const planned = new Set(orderedNodes);
+  const pace = motionPace();
+  const motion = tableMotionEnabled && Boolean(window.BT) && pace > .01 && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = getComputedStyle(document.documentElement).getPropertyValue("--bt-ease").trim() || "cubic-bezier(.2, .7, .2, 1)";
+  const lightRow = tableLightRow;
+  if (motion) {
+    const wrapRect = wrap.getBoundingClientRect();
+    const removed = current.filter(el => !planned.has(el) && currentRects.has(el)).map(el => ({ el, rect: currentRects.get(el) }));
+    let group = [];
+    const flushGhost = () => {
+      if (!group.length) return;
+      const first = group[0];
+      const last = group[group.length - 1];
+      const ghost = document.createElement("table");
+      ghost.className = "row-ghost";
+      ghost.inert = true;
+      ghost.setAttribute("aria-hidden", "true");
+      const cols = [...first.el.children].map(c => c.getBoundingClientRect().width).filter(width => width > 0);
+      if (cols.length) {
+        const colgroup = document.createElement("colgroup");
+        for (const width of cols) {
+          const col = document.createElement("col");
+          col.style.width = width + "px";
+          colgroup.append(col);
+        }
+        ghost.append(colgroup);
+      }
+      const tbody = document.createElement("tbody");
+      for (const { el } of group) {
+        const clone = el.cloneNode(true);
+        for (const node of [clone, ...clone.querySelectorAll("[id]")]) node.removeAttribute("id");
+        tbody.append(clone);
+      }
+      ghost.append(tbody);
+      ghost.style.left = first.rect.left - wrapRect.left + "px";
+      ghost.style.top = first.rect.top - wrapRect.top + "px";
+      ghost.style.width = first.rect.width + "px";
+      ghost.style.height = last.rect.bottom - first.rect.top + "px";
+      wrap.append(ghost);
+      const fade = ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 168 * pace, easing: ease, fill: "forwards" });
+      fade.onfinish = () => ghost.remove();
+      group = [];
+    };
+    for (const item of removed) {
+      const prev = group[group.length - 1];
+      if (prev && Math.abs(item.rect.top - prev.rect.bottom) < 1 && Math.abs(item.rect.left - prev.rect.left) < 1 && Math.abs(item.rect.width - prev.rect.width) < 1) {
+        group.push(item);
+      } else {
+        flushGhost();
+        group.push(item);
       }
     }
+    flushGhost();
   }
+  for (const el of current) for (const animation of el.getAnimations()) animation.cancel();
+  tableWrapAnim?.cancel();
+  tableWrapAnim = null;
+  const existing = [...rows.children];
+  for (const el of existing) if (!planned.has(el)) el.remove();
+  let ref = null;
+  for (let i = orderedNodes.length - 1; i >= 0; i--) {
+    const node = orderedNodes[i];
+    if (node.parentElement !== rows || node.nextElementSibling !== ref) rows.insertBefore(node, ref);
+    ref = node;
+  }
+  if (motion) {
+    const newRects = new Map();
+    for (const node of orderedNodes) {
+      const r = node.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) newRects.set(node, r);
+    }
+    for (const node of orderedNodes) {
+      const next = newRects.get(node);
+      if (!next) continue;
+      const previous = currentRects.get(node);
+      if (previous) {
+        const dx = previous.left - next.left;
+        const dy = previous.top - next.top;
+        if (Math.hypot(dx, dy) > 1) {
+          node.animate([{ translate: `${dx}px ${dy}px` }, { translate: "none" }], { duration: 280 * pace, easing: ease });
+        }
+      } else {
+        node.animate([{ opacity: 0, translate: "0 6px" }, { opacity: 1, translate: "none" }], {
+          duration: 220 * pace, easing: ease, delay: currentRects.size ? 50 * pace : 0, fill: "backwards"
+        });
+      }
+    }
+    const newHeight = wrap.getBoundingClientRect().height;
+    if (Math.abs(newHeight - oldHeight) > 1.5) {
+      const top = wrap.getBoundingClientRect().top;
+      const footer = document.querySelector("footer");
+      const cap = Math.max(180, innerHeight - top + (footer?.getBoundingClientRect().height || 0) + 48);
+      const target = newHeight > oldHeight ? Math.min(newHeight, cap) : newHeight;
+      tableWrapAnim = wrap.animate(
+        [{ height: oldHeight + "px", overflow: "clip", boxSizing: "border-box" }, { height: target + "px", overflow: "clip", boxSizing: "border-box" }],
+        { duration: 280 * pace, easing: ease }
+      );
+      tableWrapAnim.onfinish = () => {
+        if (tableWrapAnim) tableWrapAnim = null;
+        if (lightRow && lightRow.isConnected) refreshTableLight();
+      };
+    }
+  }
+  if (lightRow && lightRow.isConnected) refreshTableLight();
 }
 
 let tableLightRow = null;
+
+function tableLightPosition(row) {
+  const wrap = $("table-wrap");
+  const rowRect = row.getBoundingClientRect();
+  const wrapRect = wrap.getBoundingClientRect();
+  return { y: rowRect.top - wrapRect.top + wrap.scrollTop, h: rowRect.height };
+}
+
+function refreshTableLight() {
+  const light = $("table-light");
+  if (!light || !tableLightRow || !tableLightRow.isConnected || !light.classList.contains("is-on")) return;
+  const { y, h } = tableLightPosition(tableLightRow);
+  light.style.setProperty("--y", y + "px");
+  light.style.setProperty("--h", h + "px");
+}
 
 function moveTableLight(row) {
   const light = $("table-light");
@@ -829,13 +1002,11 @@ function moveTableLight(row) {
     light.classList.remove("is-on");
     return;
   }
-  const rowRect = row.getBoundingClientRect();
-  const wrapRect = wrap.getBoundingClientRect();
-  const y = rowRect.top - wrapRect.top + wrap.scrollTop;
+  const { y, h } = tableLightPosition(row);
   const wasOn = light.classList.contains("is-on");
   const fading = !wasOn && parseFloat(getComputedStyle(light).opacity) > .05;
   light.style.setProperty("--y", y + "px");
-  light.style.setProperty("--h", rowRect.height + "px");
+  light.style.setProperty("--h", h + "px");
   if (!wasOn && !fading) void light.offsetHeight;
   light.classList.add("is-on");
 }
@@ -857,16 +1028,19 @@ function setPairedHighlight(planId) {
 function bindPairedHighlight() {
   for (const container of [$("bars"), $("rows")]) {
     container.addEventListener("pointerover", event => {
+      if (event.pointerType === "touch") return;
       const target = event.target.closest("[data-plan-id]");
       if (target) setPairedHighlight(target.dataset.planId);
     });
     container.addEventListener("pointerout", event => {
+      if (event.pointerType === "touch") return;
       const target = event.target.closest("[data-plan-id]");
       if (!target) return;
       const next = event.relatedTarget?.closest?.("[data-plan-id]");
       if (!next) setPairedHighlight(null);
     });
     container.addEventListener("focusin", event => {
+      if (!event.target.matches(":focus-visible")) return;
       const target = event.target.closest("[data-plan-id]");
       if (target) setPairedHighlight(target.dataset.planId);
     });
@@ -877,6 +1051,9 @@ function bindPairedHighlight() {
       if (!next) setPairedHighlight(null);
     });
   }
+  const wrap = $("table-wrap");
+  if (wrap && "ResizeObserver" in window) new ResizeObserver(refreshTableLight).observe(wrap);
+  window.addEventListener("resize", refreshTableLight);
 }
 
 function openMethodology(focusSummary = true, animate = true) {
@@ -970,6 +1147,8 @@ function drawWaves() {
 }
 
 async function init() {
+  const rootStyle = document.documentElement.style;
+  rootStyle.setProperty("--bt-pace", "0.001");
   await motionReady;
   drawWaves();
   try {
@@ -1011,7 +1190,17 @@ async function init() {
     bindPairedHighlight();
     // Restore disclosures before the first unit redraw creates the chart rows.
     for (const index of history.state?.home?.chartOpen || []) if (plans[index]) chartOpen.add(plans[index]);
-    bindUnitControls(() => {
+    bindUnitControls(animate => {
+      const notesUnit = $("notes-unit");
+      if (notesUnit) {
+        const show = multiplier !== 1;
+        if (!animate || !window.BT) notesUnit.hidden = !show;
+        else {
+          const hint = notesUnit.closest(".table-hint");
+          if (hint) window.BT.grow(hint, () => { notesUnit.hidden = !show; });
+          else notesUnit.hidden = !show;
+        }
+      }
       drawChart();
       drawTable();
     });
@@ -1022,6 +1211,7 @@ async function init() {
     const restored = restoreHomeState();
     if (!restored && location.hash) handleHash(location.hash, false);
     setFlows(true);
+    chartValuesReady = true;
 
     window.addEventListener("hashchange", () => handleHash(location.hash, true));
     window.addEventListener("pagehide", saveHomeState);
@@ -1037,6 +1227,9 @@ async function init() {
     $("error").textContent = location.protocol === "file:"
       ? "Open the site through a local static server so the browser can load data.json."
       : "We couldn’t load these plans. Reload the page to try again.";
+  } finally {
+    void document.body.offsetHeight;
+    rootStyle.removeProperty("--bt-pace");
   }
 }
 

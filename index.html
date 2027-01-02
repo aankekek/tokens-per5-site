@@ -104,7 +104,7 @@
             <span class="mix-short" aria-hidden="true">Mix</span>
             <span class="mix-full">
               <span class="mix-live"><span class="sr">Token mix, </span><span id="mix-text">97% cached · 2% fresh · 1% output</span></span>
-              <span class="mix-sizer" aria-hidden="true">Token mix, 50% cached · 50% fresh · 0% output</span>
+              <span class="mix-sizer" aria-hidden="true">Token mix, 33% cached · 33% fresh · 34% output</span>
             </span>
             <svg class="icon" aria-hidden="true"><use href="icons.svg#chevron"/></svg>
           </button>
@@ -140,8 +140,10 @@
       </div>
       <div class="filter-summary" id="filter-summary">
         <div class="filter-summary-in">
-          <span class="filter-count" id="filter-count" role="status"></span>
-          <button type="button" class="filter-reset" id="filter-reset">Reset</button>
+          <div class="filter-summary-content">
+            <span class="filter-count" id="filter-count" role="status"></span>
+            <button type="button" class="filter-reset" id="filter-reset">Reset</button>
+          </div>
         </div>
       </div>
       <div class="mobile-key" aria-hidden="true">
@@ -168,8 +170,10 @@
         <svg class="icon" aria-hidden="true"><use href="icons.svg#chevron"/></svg>
       </summary>
       <div class="fold-body">
-        <div class="directory-body">
-          <div class="directory-grid" id="provider-grid" role="list"></div>
+        <div class="fold-inner">
+          <div class="directory-body">
+            <div class="directory-grid" id="provider-grid" role="list" data-bt="light" data-bt-rows=".dir-item, .dir-tiers"></div>
+          </div>
         </div>
       </div>
     </details>
@@ -181,6 +185,7 @@
         <svg class="icon" aria-hidden="true"><use href="icons.svg#chevron"/></svg>
       </summary>
       <div class="fold-body">
+      <div class="fold-inner">
       <div class="explanation">
         <div>
           <h2>Tokens per <span class="unit-price">$5</span> at full use</h2>
@@ -206,6 +211,7 @@
         </div>
       </div>
       </div>
+      </div>
     </details>
 
     <section class="panel details" id="plans" aria-labelledby="table-heading" hidden>
@@ -215,6 +221,11 @@
           <svg class="icon" aria-hidden="true"><use href="icons.svg#chevron"/></svg>
         </button></h2>
         <span id="matches" role="status"></span>
+        <label class="control search">
+          <svg class="icon" aria-hidden="true"><use href="icons.svg#search"/></svg>
+          <span class="sr">Search all plan details</span>
+          <input type="search" id="search" placeholder="Search all plan details" autocomplete="off">
+        </label>
         <div class="table-sort" id="table-sort-wrap" hidden>
           <label class="control sort">
             <svg class="icon" aria-hidden="true"><use href="icons.svg#sort"/></svg>
@@ -224,11 +235,6 @@
           </label>
           <button class="control" id="direction"></button>
         </div>
-        <label class="control search">
-          <svg class="icon" aria-hidden="true"><use href="icons.svg#search"/></svg>
-          <span class="sr">Search all plan details</span>
-          <input type="search" id="search" placeholder="Search all plan details" autocomplete="off">
-        </label>
       </div>
       <div id="plans-body" hidden>
         <p class="table-hint">Estimates are per <span class="unit-price">$5</span>. Select a plan for usage limits and notes.<span id="notes-unit" hidden> Estimates in the original notes are still per $5.</span></p>

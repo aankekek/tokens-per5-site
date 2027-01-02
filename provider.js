@@ -256,6 +256,17 @@
   }
 
   async function init() {
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty("--bt-pace", "0.001");
+    try {
+      await runInit();
+    } finally {
+      void document.body.offsetHeight;
+      rootStyle.removeProperty("--bt-pace");
+    }
+  }
+
+  async function runInit() {
     await motionReady;
     let unitInitialized = false;
     const slug = resolveSlugFromPath();
@@ -498,12 +509,12 @@
 
       const worstPair = pvElement("div", "estimate-pair");
       worstPair.append(pvElement("span", "estimate-label", "Worst case"));
-      const worstVal = pvElement("span", "estimate-value " + (isNA ? "is-na" : "is-worst"), pvTokenEstimate(plan.tokensPer5Worst));
+      let worstVal = pvElement("span", "estimate-value " + (isNA ? "is-na" : "is-worst"), pvTokenEstimate(plan.tokensPer5Worst));
       worstPair.append(worstVal);
 
       const bestPair = pvElement("div", "estimate-pair");
       bestPair.append(pvElement("span", "estimate-label", "Best case"));
-      const bestVal = pvElement("span", "estimate-value " + (isNA ? "is-na" : ""), pvTokenEstimate(plan.tokensPer5Best));
+      let bestVal = pvElement("span", "estimate-value " + (isNA ? "is-na" : ""), pvTokenEstimate(plan.tokensPer5Best));
       bestPair.append(bestVal);
 
       estRow.append(worstPair, bestPair);
@@ -529,8 +540,16 @@
           window.BT.swap(worstVal, worstText);
           window.BT.swap(bestVal, bestText);
         } else {
-          worstVal.textContent = worstText;
-          bestVal.textContent = bestText;
+          // A fresh span keeps swap()'s memory in sync after a direct write.
+          for (const [slot, text] of [["worst", worstText], ["best", bestText]]) {
+            const current = slot === "worst" ? worstVal : bestVal;
+            if (current.textContent === text) continue;
+            const fresh = current.cloneNode(false);
+            fresh.textContent = text;
+            current.replaceWith(fresh);
+            if (slot === "worst") worstVal = fresh;
+            else bestVal = fresh;
+          }
         }
       });
       article.append(estRow);

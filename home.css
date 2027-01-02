@@ -1,7 +1,7 @@
 /* Home navigation and chart tools */
 #usage-open { color: var(--blue); border-color: #bed2fb; gap: 7px; order: 1; }
 #usage-open:hover { background: #edf4ff; border-color: #7ea9f8; }
-#count { text-decoration: underline; text-decoration-color: #98afd6; text-underline-offset: 4px; }
+#count { text-decoration: underline; text-decoration-color: #98afd6; text-underline-offset: 4px; transition: color calc(.15s * var(--bt-pace)) ease; }
 #count:hover { color: var(--blue); }
 #providers { margin-top: 22px; }
 #providers-summary { padding: 18px var(--pad); gap: 12px; font-size: 1.125rem; color: var(--ink); letter-spacing: -.025em; width: 100%; }
@@ -32,7 +32,7 @@
 .mix-live { text-align: left; }
 .mix-sizer { visibility: hidden; pointer-events: none; }
 .filter-summary { font-size: .875rem; }
-.filter-summary-in { padding: 0 var(--pad) 10px; }
+.filter-summary-content { padding: 0 var(--pad) 10px; }
 .chart-filters:has([aria-pressed="true"]) { padding-bottom: 4px; }
 @media (max-width: 1090px) {
   .mix-short { display: inline; }
@@ -54,7 +54,9 @@
   .chart-tools { grid-column: 1 / -1; width: 100%; gap: 8px; }
   .chart-tools .sort { min-width: 0; flex: 1; }
   #mix-toggle, #filters-toggle { padding-inline: 12px; }
-  #mix-toggle .icon:last-child, #filters-toggle:has(#filter-total:not([hidden])) svg { display: none; }
+  #mix-toggle .icon:last-child { display: none; }
+  #filters-toggle .icon { transition: width calc(.18s * var(--bt-pace)) var(--bt-ease), opacity calc(.15s * var(--bt-pace)) ease, margin-inline-end calc(.18s * var(--bt-pace)) var(--bt-ease); }
+  #filters-toggle.has-filters .icon { width: 0; opacity: 0; margin-inline-end: -6px; overflow: hidden; }
 }
 @media (max-width: 650px) {
   #providers { margin-top: 14px; }
@@ -111,9 +113,10 @@ html:has(#usage[open]) { overflow: hidden; }
   border: 1px solid #bdc8da;
   border-radius: 9px;
   text-overflow: ellipsis;
+  transition: border-color calc(.15s * var(--bt-pace)) ease, box-shadow calc(.15s * var(--bt-pace)) ease;
 }
 #usage :is(input, select):hover { border-color: #7f97be; }
-#usage :is(input, select):focus { border-color: var(--blue); outline: 3px solid #2868ff26; outline-offset: 0; }
+#usage :is(input, select):focus { border-color: var(--blue); outline: none; box-shadow: 0 0 0 3px #2868ff26; }
 #usage input[aria-invalid="true"] { border-color: #a04406; }
 .plan-picker { position: relative; }
 .plan-picker .icon { position: absolute; right: 12px; top: 14px; pointer-events: none; color: var(--muted); }
@@ -143,7 +146,18 @@ html:has(#usage[open]) { overflow: hidden; }
 .usage-footer { margin-top: 18px; padding-top: 6px; border-top: 1px solid var(--line); min-height: 50px; }
 #usage-clear { flex: none; }
 @media (max-width: 520px) {
-  #usage { margin: auto 0 0; width: 100%; border-radius: 18px 18px 0 0; }
+  #usage {
+    margin: auto 0 0; width: 100%; border-radius: 18px 18px 0 0;
+    --bt-from: 0 100%; --bt-small: 1; --bt-gone: 1;
+    box-shadow: 0 18px 68px #0c204336;
+    transition: translate calc(.28s * var(--bt-pace)) var(--bt-ease), display calc(.28s * var(--bt-pace)) allow-discrete, overlay calc(.28s * var(--bt-pace)) allow-discrete;
+  }
+  #usage::backdrop {
+    background: #0a193c66; opacity: 0;
+    transition: opacity calc(.2s * var(--bt-pace)) ease, display calc(.28s * var(--bt-pace)) allow-discrete, overlay calc(.28s * var(--bt-pace)) allow-discrete;
+  }
+  #usage[open]::backdrop { opacity: 1; }
+  @starting-style { #usage[open]::backdrop { opacity: 0; } }
   .usage-body { padding-block: 10px calc(8px + env(safe-area-inset-bottom)); }
   #usage-report { padding: 13px; }
 }

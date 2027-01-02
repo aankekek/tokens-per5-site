@@ -451,46 +451,65 @@ function setFoldOpen(details, open, animate = true) {
 function setupFold(details) {
   const body = details.querySelector(":scope > .fold-body");
   if (!body) return;
-  let timer = null;
+  const summary = details.querySelector(":scope > summary");
+  let running = null;
   const pace = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bt-pace")) || 1;
-  const finishClose = () => {
-    if (timer) {
-      clearTimeout(timer);
-      timer = null;
-    }
-    if (!details.classList.contains("fold-open")) details.open = false;
-  };
-  body.addEventListener("transitionend", event => {
-    if (event.target === body && event.propertyName === "grid-template-rows") finishClose();
-  });
+  const ease = () => getComputedStyle(document.documentElement).getPropertyValue("--bt-ease").trim() || "cubic-bezier(.2, .7, .2, 1)";
   const apply = (open, animate = true) => {
-    if (timer) {
-      clearTimeout(timer);
-      timer = null;
-    }
-    details.classList.toggle("fold-open", open);
+    const current = details.open ? body.getBoundingClientRect().height : 0;
+    running?.cancel();
+    running = null;
+    const can = animate && window.BT && !matchMedia("(prefers-reduced-motion: reduce)").matches && pace() > .01;
+    const frame = height => ({ height: height + "px", overflow: "clip", boxSizing: "border-box" });
     if (open) {
       details.open = true;
-      if (animate && window.BT) {
-        void body.offsetHeight;
-        body.classList.add("is-open");
-      } else {
-        body.classList.add("is-open");
+      details.classList.add("fold-open");
+      body.classList.add("is-open");
+      if (!can) {
+        body.style.visibility = body.style.overflow = body.style.boxSizing = "";
+        return;
       }
+      body.style.visibility = "visible";
+      const full = body.getBoundingClientRect().height;
+      const footer = document.querySelector("footer");
+      const top = details.getBoundingClientRect().top;
+      const summaryHeight = summary?.getBoundingClientRect().height || 0;
+      const cap = innerHeight - top - summaryHeight + (footer?.getBoundingClientRect().height || 0) + 48;
+      const target = Math.min(full, Math.max(120, cap));
+      const move = body.animate([frame(current), frame(target)], { duration: 280 * pace(), easing: ease() });
+      running = move;
+      move.onfinish = () => {
+        if (running !== move) return;
+        running = null;
+        body.style.visibility = body.style.overflow = body.style.boxSizing = "";
+      };
     } else {
-      body.classList.remove("is-open");
-      if (!details.open) return;
-      if (animate && window.BT) {
-        timer = setTimeout(finishClose, 1400 * pace());
-      } else {
-        details.open = false;
+      details.classList.remove("fold-open");
+      if (!details.open) {
+        body.classList.remove("is-open");
+        return;
       }
+      body.style.visibility = "visible";
+      body.classList.remove("is-open");
+      if (!can) {
+        body.style.visibility = body.style.overflow = body.style.boxSizing = "";
+        details.open = false;
+        return;
+      }
+      const move = body.animate([frame(current), frame(0)], { duration: 280 * pace(), easing: ease() });
+      running = move;
+      move.onfinish = () => {
+        if (running !== move) return;
+        running = null;
+        body.style.visibility = body.style.overflow = body.style.boxSizing = "";
+        if (!details.classList.contains("fold-open")) details.open = false;
+      };
     }
   };
   details._setFold = apply;
   details.addEventListener("click", event => {
-    const summary = event.target.closest("summary");
-    if (!summary || summary.parentElement !== details) return;
+    const target = event.target.closest("summary");
+    if (!target || target.parentElement !== details) return;
     event.preventDefault();
     apply(!details.classList.contains("fold-open"), true);
   });
