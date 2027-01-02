@@ -38,10 +38,12 @@ function initTracking() {
   }
 
   function updateStorageNote() {
-    clear.hidden = !entries.some(entry => entry.plan === picker.value);
+    const showClear = entries.some(entry => entry.plan === picker.value);
+    if (window.BT) window.BT.show(clear, showClear);
+    else clear.hidden = !showClear;
     $("usage-storage").textContent = temporary
       ? "Storage blocked. Changes last until you leave."
-      : clear.hidden ? "Saves in this browser only." : "Saved in this browser only.";
+      : showClear ? "Saved in this browser only." : "Saves in this browser only.";
   }
 
   function parseAmount(text) {
@@ -96,10 +98,15 @@ function initTracking() {
     const badDays = elapsed.validity.badInput || (elapsed.value !== "" && !elapsed.validity.valid);
     amount.setAttribute("aria-invalid", String(badAmount));
     elapsed.setAttribute("aria-invalid", String(badDays));
-    $("usage-error").textContent = badAmount ? "Enter a whole token count, like 250000000 or 250M."
+    const errorText = badAmount ? "Enter a whole token count, like 250000000 or 250M."
       : badDays ? `Enter 1 to ${length} whole days.` : "";
+    const error = $("usage-error");
+    if (error.textContent !== errorText) {
+      error.textContent = errorText;
+      if (window.BT) window.BT.show(error, Boolean(errorText));
+      else error.hidden = !errorText;
+    }
     const complete = plan && Number.isSafeInteger(used) && Number.isInteger(days) && !badDays;
-    $("usage-report").hidden = !complete;
     if (complete) {
       render(plan, used, days, length);
       if (save) {
@@ -109,6 +116,9 @@ function initTracking() {
         write();
       }
     }
+    const report = $("usage-report");
+    if (window.BT) window.BT.show(report, Boolean(complete));
+    else report.hidden = !complete;
     updateStorageNote();
     if (!temporary && !complete && !clear.hidden) $("usage-storage").textContent = "Last valid entry saved.";
   }
@@ -132,16 +142,23 @@ function initTracking() {
   function selectPlan() {
     const plan = available.get(picker.value);
     const saved = entries.find(entry => entry.plan === picker.value);
-    $("usage-fields").hidden = !plan;
+    const fields = $("usage-fields");
+    if (window.BT) window.BT.show(fields, Boolean(plan));
+    else fields.hidden = !plan;
     $("usage-intro").hidden = Boolean(plan);
     const warning = !plan ? "" : isProvisional(plan) ? "This plan’s allowance is provisional."
       : /signups paused|waitlist/i.test(plan.notes || "") ? "New signups are on hold. Existing subscribers can track usage."
       : plan.name === "Mistral Vibe Pro" ? "Assumes a $300 pool for DeepSeek 1017. Access to 1214 is unverified." : "";
-    $("plan-warning").hidden = !warning;
-    $("plan-warning").textContent = warning;
+    const warningEl = $("plan-warning");
+    warningEl.textContent = warning;
+    if (window.BT) window.BT.show(warningEl, Boolean(warning));
+    else warningEl.hidden = !warning;
     const infinityNote = $("usage-infinity-note");
     const isInfinity = Boolean(plan && plan.tokensPer5Best < 0);
-    if (infinityNote) infinityNote.hidden = !isInfinity;
+    if (infinityNote) {
+      if (window.BT) window.BT.show(infinityNote, isInfinity);
+      else infinityNote.hidden = !isInfinity;
+    }
     if (isInfinity) $("usage-share").setAttribute("aria-describedby", "usage-infinity-note");
     else $("usage-share").removeAttribute("aria-describedby");
     $("used-label").textContent = plan?.provider === "NanoGPT" ? "Input tokens used this cycle" : "Tokens used this cycle";
@@ -181,10 +198,9 @@ function initTracking() {
     picker.focus();
   });
   $("usage-open").disabled = false;
-  $("usage-open").addEventListener("click", event => {
+  $("usage-open").addEventListener("click", () => {
     read();
     loadPlans();
-    dialog.classList.toggle("from-pointer", event.detail > 0);
     dialog.showModal();
     dialog.scrollTop = 0;
   });

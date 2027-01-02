@@ -102,7 +102,8 @@
 .estimate-note { width: 100%; }
 .limits-toggle { color: #254ca7; background: #f1f6ff; border-color: #d6e3fc; }
 .limits-toggle[aria-expanded="true"], .limits-toggle:hover { background: #e0ebff; color: #153ea3; border-color: #a7c4ff; }
-.limits-toggle[aria-expanded="true"] .icon { transform: rotate(180deg); }
+.limits-toggle .icon { transition: rotate calc(.26s * var(--bt-pace)) var(--bt-turn); }
+.limits-toggle[aria-expanded="true"] .icon { rotate: 180deg; }
 .tier-details { grid-column: 1 / -1; }
 .tier-details .plan-facts { border-top: 1px solid var(--line); padding-top: 20px; }
 /* Rate & concurrency shares the facts grid; explicit span, no sibling assumptions. */
