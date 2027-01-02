@@ -755,7 +755,7 @@ function createTableRow(plan) {
   button.append(label, element("span", "sr", " usage limits, speed and notes"));
   button.setAttribute("aria-expanded", "false");
   info.dataset.planId = planId;
-  const entry = { row, info, body, button, plan, cells: {} };
+  const entry = { row, info, body, button, plan, cells: {}, tokenNums: {} };
   button.addEventListener("click", () => {
     const open = button.getAttribute("aria-expanded") !== "true";
     if (open) expandedPlans.add(plan);
@@ -770,6 +770,10 @@ function createTableRow(plan) {
       cell.append(button);
     } else if (key === "source" && /^https?:\/\//i.test(plan.source)) {
       cell.append(sourceLink(plan));
+    } else if (key === "tokensPer5Worst" || key === "tokensPer5Best") {
+      const num = element("span", "num", tokenEstimate(plan[key]));
+      cell.append(num);
+      entry.tokenNums[key] = num;
     } else {
       cell.textContent = (format ? format(plan[key]) : plan[key]) || "—";
     }
@@ -786,13 +790,12 @@ function updateTableRowTokens(entry, plan, animate = false) {
   for (const key of ["tokensPer5Worst", "tokensPer5Best"]) {
     const text = tokenEstimate(plan[key]);
     if (animate && tableVisible && window.BT?.swap) {
-      window.BT.swap(entry.cells[key], text);
-    } else if (entry.cells[key].textContent !== text) {
-      // Fresh cell on a direct write keeps swap()'s memory in sync with what is shown.
-      const fresh = entry.cells[key].cloneNode(false);
-      fresh.textContent = text;
-      entry.cells[key].replaceWith(fresh);
-      entry.cells[key] = fresh;
+      window.BT.swap(entry.tokenNums[key], text);
+    } else if (entry.tokenNums[key].textContent !== text) {
+      // Swap on a fresh span when writing directly, so swap()'s memory never goes stale.
+      const fresh = element("span", "num", text);
+      entry.tokenNums[key].replaceWith(fresh);
+      entry.tokenNums[key] = fresh;
     }
     if (plan[key] < 0) entry.cells[key].setAttribute("aria-describedby", "infinity-note-table");
     else entry.cells[key].removeAttribute("aria-describedby");
