@@ -6,8 +6,9 @@
   <title>Page not found · Tokens per $5</title>
   <meta name="description" content="This page does not exist. Return to the DeepSeek V4.1 Flash 1214 plan rankings.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%234784ff' d='M0 9 16 1l16 8-16 8zM0 16l4-2 12 6 12-6 4 2-16 8zM0 23l4-2 12 6 12-6 4 2-16 8z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/buttery.css">
   <link rel="stylesheet" href="/style.css">
-  <script>if(location.pathname.startsWith('/tokens-per5-site/'))document.querySelector('link[rel="stylesheet"]').href='/tokens-per5-site/style.css'</script>
+  <script>if(location.pathname.startsWith('/tokens-per5-site/'))document.querySelectorAll('link[rel="stylesheet"]').forEach(l=>l.href='/tokens-per5-site'+l.getAttribute('href'))</script>
 </head>
 <body id="top">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -25,7 +26,7 @@
         </svg>
         <span id="brand-title">Tokens per $5</span>
       </a>
-      <div class="jumps">
+      <div class="jumps" data-bt="light">
         <a href="/#rankings">Rankings</a>
         <a href="/#plans">Plan details</a>
         <a href="/#methodology">Methodology</a>
@@ -56,7 +57,7 @@
   <script>if(location.pathname.startsWith('/tokens-per5-site/'))document.querySelectorAll('a[href^="/"]').forEach(a=>a.setAttribute('href','/tokens-per5-site'+a.getAttribute('href')))</script>
   <script>
     const shared = document.createElement('script');
-    shared.src = new URL('shared.js', document.querySelector('link[rel="stylesheet"]').href);
+    shared.src = new URL('shared.js', document.querySelector('link[href$="style.css"]').href);
     document.head.append(shared);
   </script>
 </body>

@@ -32,7 +32,11 @@ The header opens a dialog that sits at the bottom of phones. Pick a plan, enter 
 
 The localStorage key `tokens-usage-v1` holds an array of `{plan, used, elapsed, cycle}` records, one per plan name, most recent first. Valid entries save automatically. Clear plan removes the selected entry and deletes the key when the last entry goes. If storage is blocked, the dialog keeps changes in memory while the page stays open. No usage data goes into the URL, CSV, page history or network requests.
 
-On HTTPS or localhost, [offline.js](offline.js) caches the public home page, scripts, styles, icons and plan data after the first online visit, under a versioned cache name (`tokens-home-v2-…`) whose activate step deletes superseded caches. It tries the network first and falls back to those files on a connection failure. The check date still refers to the data on screen. Provider pages and external sites need a connection.
+On HTTPS or localhost, [offline.js](offline.js) caches the public home page, scripts, styles, icons and plan data after the first online visit, under a versioned cache name (`tokens-home-v3-…`) whose activate step deletes superseded caches. It tries the network first and falls back to those files on a connection failure. The check date still refers to the data on screen. Provider pages and external sites need a connection.
+
+## Motion
+
+The shared movement kit lives in [buttery.css](buttery.css) and [buttery.js](buttery.js), loaded on every page before the project styles. It is the Buttery kit (`--look none`), so the project keeps its own colours, type and shapes. `--bt-pace` in [buttery.css](buttery.css) scales every movement (`0.8` brisker, `1.2` calmer). `shared.js` imports the kit once and starts it; disclosures, the chart details, filter and mix panels, directory groups, provider tier facts, the table, the usage dialog and the mobile menu move in both directions. Reduced motion makes every change instant.
 
 ## Provider colors and logos
 

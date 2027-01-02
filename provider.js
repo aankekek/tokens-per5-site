@@ -256,6 +256,19 @@
   }
 
   async function init() {
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty("--bt-pace", "0.001");
+    try {
+      await runInit();
+    } finally {
+      void document.body.offsetHeight;
+      rootStyle.removeProperty("--bt-pace");
+    }
+  }
+
+  async function runInit() {
+    await motionReady;
+    let unitInitialized = false;
     const slug = resolveSlugFromPath();
     const match = lookupProviderBySlug(slug);
     if (!match) {
@@ -379,12 +392,15 @@
     const heading = pvElement("h2", "", "Tokens per $5");
     heading.id = "chart-heading";
     const orderLabel = pvElement("span", "sort-order-label", "Monthly price, low to high");
+    orderLabel.setAttribute("data-unit-glide", "");
     tbLeft.append(heading, orderLabel);
 
     const tbRight = pvElement("div", "provider-toolbar-right");
     const units = pvElement("div", "units");
     units.setAttribute("role", "group");
     units.setAttribute("aria-label", "Compare token allowances");
+    units.setAttribute("data-bt", "marker");
+    units.setAttribute("data-unit-glide", "");
     units.innerHTML =
       '<label><input type="radio" name="unit" value="5" checked><span>$5</span></label>' +
       '<label><input type="radio" name="unit" value="10"><span>$10</span></label>';
@@ -425,7 +441,7 @@
     const openQueue = [];
     const tierControls = new Map();
 
-    function setTierOpen(frag, shouldOpen) {
+    function setTierOpen(frag, shouldOpen, animate = true) {
       const ctrl = tierControls.get(frag);
       if (!ctrl) return;
       const isOpen = ctrl.toggle.getAttribute("aria-expanded") === "true";
@@ -437,7 +453,8 @@
             const oldCtrl = tierControls.get(oldest);
             if (oldCtrl) {
               oldCtrl.toggle.setAttribute("aria-expanded", "false");
-              oldCtrl.details.hidden = true;
+              if (animate && window.BT) window.BT.show(oldCtrl.details, false);
+              else oldCtrl.details.hidden = true;
             }
           }
         }
@@ -447,7 +464,8 @@
         if (idx !== -1) openQueue.splice(idx, 1);
       }
       ctrl.toggle.setAttribute("aria-expanded", String(shouldOpen));
-      ctrl.details.hidden = !shouldOpen;
+      if (animate && window.BT) window.BT.show(ctrl.details, shouldOpen);
+      else ctrl.details.hidden = !shouldOpen;
     }
 
     const list = pvElement("ol", "tier-list");
@@ -491,12 +509,12 @@
 
       const worstPair = pvElement("div", "estimate-pair");
       worstPair.append(pvElement("span", "estimate-label", "Worst case"));
-      const worstVal = pvElement("span", "estimate-value " + (isNA ? "is-na" : "is-worst"), pvTokenEstimate(plan.tokensPer5Worst));
+      let worstVal = pvElement("span", "estimate-value " + (isNA ? "is-na" : "is-worst"), pvTokenEstimate(plan.tokensPer5Worst));
       worstPair.append(worstVal);
 
       const bestPair = pvElement("div", "estimate-pair");
       bestPair.append(pvElement("span", "estimate-label", "Best case"));
-      const bestVal = pvElement("span", "estimate-value " + (isNA ? "is-na" : ""), pvTokenEstimate(plan.tokensPer5Best));
+      let bestVal = pvElement("span", "estimate-value " + (isNA ? "is-na" : ""), pvTokenEstimate(plan.tokensPer5Best));
       bestPair.append(bestVal);
 
       estRow.append(worstPair, bestPair);
@@ -516,8 +534,23 @@
 
       estimateUpdaters.push(mix => {
         const estimate = mix ? estimatesAtMix(plan, mix) : plan;
-        worstVal.textContent = pvTokenEstimate(estimate.tokensPer5Worst);
-        bestVal.textContent = pvTokenEstimate(estimate.tokensPer5Best);
+        const worstText = pvTokenEstimate(estimate.tokensPer5Worst);
+        const bestText = pvTokenEstimate(estimate.tokensPer5Best);
+        if (window.__unitAnimate && window.BT?.swap) {
+          window.BT.swap(worstVal, worstText);
+          window.BT.swap(bestVal, bestText);
+        } else {
+          // A fresh span keeps swap()'s memory in sync after a direct write.
+          for (const [slot, text] of [["worst", worstText], ["best", bestText]]) {
+            const current = slot === "worst" ? worstVal : bestVal;
+            if (current.textContent === text) continue;
+            const fresh = current.cloneNode(false);
+            fresh.textContent = text;
+            current.replaceWith(fresh);
+            if (slot === "worst") worstVal = fresh;
+            else bestVal = fresh;
+          }
+        }
       });
       article.append(estRow);
 
@@ -544,7 +577,7 @@
       tierControls.set(frag, { toggle: limitsBtn, details, heading: h3, article });
       limitsBtn.addEventListener("click", () => {
         const willOpen = limitsBtn.getAttribute("aria-expanded") !== "true";
-        setTierOpen(frag, willOpen);
+        setTierOpen(frag, willOpen, true);
       });
 
       li.append(article);
@@ -564,7 +597,7 @@
 
     // Open single-tier providers by default
     if (providerPlans.length === 1) {
-      setTierOpen(pvPlanFragment(providerPlans[0]), true);
+      setTierOpen(pvPlanFragment(providerPlans[0]), true, false);
     }
 
     // Unit redraw callback
@@ -573,10 +606,16 @@
       document.title = providerName + " plans · DeepSeek V4.1 Flash 1214 · Tokens per " + pvPrice(amount);
       heading.textContent = "Tokens per " + pvPrice(amount);
       const isPer10 = pvGetMultiplier() !== 1;
-      notesUnitBanner.hidden = !isPer10;
       const mix = typeof readStoredMix === "function" ? readStoredMix() : null;
-      mixNote.hidden = !mix || !mixRates.has(providerName) || mix.every((n, i) => n === defaultMix[i]);
-      if (!mixNote.hidden) {
+      const showMixNote = Boolean(mix) && mixRates.has(providerName) && !mix.every((n, i) => n === defaultMix[i]);
+      if (unitInitialized && window.BT) {
+        window.BT.show(notesUnitBanner, isPer10);
+        window.BT.show(mixNote, showMixNote);
+      } else {
+        notesUnitBanner.hidden = !isPer10;
+        mixNote.hidden = !showMixNote;
+      }
+      if (showMixNote) {
         mixNote.textContent = `Estimates assume ${mix[0]}% cached input, ${mix[1]}% fresh input and ${mix[2]}% output.`
           + (providerName === "UnoRouter"
             ? " UnoRouter is shown at its worst case only (today's best cache hit seller rates, cached input capped at 48.07%), because seller groups change daily."
@@ -586,6 +625,7 @@
     }
 
     pvBindUnitControls(redrawForUnit);
+    unitInitialized = true;
 
     // Recheck sessionStorage on browser Back (bfcache / pageshow)
     window.addEventListener("pageshow", () => {
@@ -602,18 +642,18 @@
     });
 
     // Hash handling on load and hashchange
-    function openHashTarget() {
+    function openHashTarget(animate = true) {
       const target = location.hash.slice(1);
       if (!target) return;
       const ctrl = tierControls.get(target);
       if (!ctrl) return;
-      setTierOpen(target, true);
+      setTierOpen(target, true, animate);
       ctrl.article.scrollIntoView();
       ctrl.heading.focus({ preventScroll: true });
     }
 
-    openHashTarget();
-    window.addEventListener("hashchange", openHashTarget);
+    openHashTarget(false);
+    window.addEventListener("hashchange", () => openHashTarget(true));
   }
 
   init();

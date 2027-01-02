@@ -3,8 +3,8 @@
 // Only cache public assets needed to reopen the home page. Usage stays in
 // localStorage. Provider pages and external requests bypass this worker.
 const scope = self.registration.scope;
-const cacheName = "tokens-home-v2-" + scope;
-const homeFiles = ["./", "style.css", "home.css", "shared.js", "tracking.js", "app.js",
+const cacheName = "tokens-home-v3-" + scope;
+const homeFiles = ["./", "buttery.css", "buttery.js", "style.css", "home.css", "shared.js", "tracking.js", "app.js",
   "icons.svg", "logos/brand.svg", "logos/deepseek-whale-white.png", "data.json"];
 const assets = new Set(homeFiles.map(file => new URL(file, scope).href));
 

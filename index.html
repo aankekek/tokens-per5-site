@@ -6,6 +6,7 @@
   <title>Tokens per $5 · DeepSeek V4.1 Flash 1214 plans</title>
   <meta name="description" content="Compare DeepSeek V4.1 Flash 1214 subscription prices, token allowances and usage limits. Check each plan’s sources or download the data as a CSV.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%234784ff' d='M0 9 16 1l16 8-16 8zM0 16l4-2 12 6 12-6 4 2-16 8zM0 23l4-2 12 6 12-6 4 2-16 8z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="buttery.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="home.css">
   <script src="shared.js" defer></script>
@@ -23,7 +24,7 @@
       <button type="button" class="control" id="usage-open" aria-haspopup="dialog" aria-controls="usage" disabled>
         <svg class="icon" aria-hidden="true"><use href="icons.svg#gauge"/></svg>My usage
       </button>
-      <div class="jumps">
+      <div class="jumps" data-bt="light">
         <a href="#rankings">Rankings</a>
         <a href="#providers">Providers</a>
         <a href="#plans">Plan details</a>
@@ -78,7 +79,7 @@
     <section class="panel chart" id="rankings" aria-labelledby="chart-heading" hidden>
       <div class="toolbar">
         <h2 id="chart-heading">Tokens per $5</h2>
-        <div class="units" role="group" aria-label="Compare token allowances">
+        <div class="units" role="group" aria-label="Compare token allowances" data-bt="marker" data-unit-glide>
           <label><input type="radio" name="unit" value="5" checked><span>$5</span></label>
           <label><input type="radio" name="unit" value="10"><span>$10</span></label>
         </div>
@@ -96,12 +97,15 @@
           </label>
           <button class="control" type="button" id="filters-toggle" aria-expanded="false" aria-controls="chart-filters">
             <svg class="icon" aria-hidden="true"><use href="icons.svg#filter"/></svg>
-            Filters<span id="filter-total" hidden></span>
+            Filters<span id="filter-total" aria-hidden="true"></span>
           </button>
           <button type="button" id="mix-toggle" aria-expanded="false" aria-controls="mix-panel">
             <svg class="icon" aria-hidden="true"><use href="icons.svg#sliders"/></svg>
             <span class="mix-short" aria-hidden="true">Mix</span>
-            <span class="mix-full"><span class="sr">Token mix, </span><span id="cached-share">97%</span> cached · <span id="fresh-share">2%</span> fresh · <span id="output-share">1%</span> output</span>
+            <span class="mix-full">
+              <span class="mix-live"><span class="sr">Token mix, </span><span id="mix-text">97% cached · 2% fresh · 1% output</span></span>
+              <span class="mix-sizer" aria-hidden="true">Token mix, 33% cached · 33% fresh · 34% output</span>
+            </span>
             <svg class="icon" aria-hidden="true"><use href="icons.svg#chevron"/></svg>
           </button>
         </div>
@@ -134,9 +138,13 @@
         <button type="button" class="filter-chip" data-filter="under10" aria-pressed="false">≤$10/mo</button>
         <button type="button" class="filter-chip" data-filter="available" aria-pressed="false">Available now</button>
       </div>
-      <div class="filter-summary">
-        <span class="filter-count" id="filter-count" role="status" hidden></span>
-        <button type="button" class="filter-reset" id="filter-reset" hidden>Reset</button>
+      <div class="filter-summary" id="filter-summary">
+        <div class="filter-summary-in">
+          <div class="filter-summary-content">
+            <span class="filter-count" id="filter-count" role="status"></span>
+            <button type="button" class="filter-reset" id="filter-reset">Reset</button>
+          </div>
+        </div>
       </div>
       <div class="mobile-key" aria-hidden="true">
         <span class="key"><i class="solid"></i>Worst case</span>
@@ -150,28 +158,34 @@
         <span class="key"><i class="extension"></i>Best case</span>
         <span></span>
       </div>
-      <ol id="bars" aria-label="Plans sorted by tokens per five dollars"></ol>
+      <ol id="bars" aria-label="Plans sorted by tokens per five dollars" data-bt="light"></ol>
       <p class="infinity-note" id="infinity-note">*No published token cap. API rate limits and paid agent slots apply (extra slots may queue). One Lite user reported much slower responses during heavy use — see User report. Actual tokens per $5 are unknown.</p>
       <div id="chart-empty" hidden>No plans match those filters. <button type="button" class="filter-reset" id="clear-filters">Clear filters</button></div>
     </section>
 
-    <details class="directory panel" id="providers">
+    <details class="directory panel fold" id="providers">
       <summary id="providers-summary">
         <svg class="icon" aria-hidden="true"><use href="icons.svg#grid"/></svg>
         <span>Browse <span id="providers-label">22 providers</span></span>
         <svg class="icon" aria-hidden="true"><use href="icons.svg#chevron"/></svg>
       </summary>
-      <div class="directory-body">
-        <div class="directory-grid" id="provider-grid" role="list"></div>
+      <div class="fold-body">
+        <div class="fold-inner">
+          <div class="directory-body">
+            <div class="directory-grid" id="provider-grid" role="list" data-bt="light" data-bt-rows=".dir-item, .dir-tiers"></div>
+          </div>
+        </div>
       </div>
     </details>
 
-    <details class="panel method" id="methodology">
+    <details class="panel method fold" id="methodology">
       <summary id="methodology-summary">
         <svg class="icon" aria-hidden="true"><use href="icons.svg#book"/></svg>
         Methodology
         <svg class="icon" aria-hidden="true"><use href="icons.svg#chevron"/></svg>
       </summary>
+      <div class="fold-body">
+      <div class="fold-inner">
       <div class="explanation">
         <div>
           <h2>Tokens per <span class="unit-price">$5</span> at full use</h2>
@@ -195,6 +209,8 @@
           <p>Openscale Unlimited shows <span aria-describedby="infinity-note">∞*</span> tokens per <span class="unit-price">$5</span>. *No published token cap. API rate limits and paid agent slots apply (extra slots may queue). One Lite user reported much slower responses during heavy use — see User report. Actual tokens per $5 are unknown.</p>
           <p class="method-back"><a href="#rankings" class="back-link">Back to rankings</a></p>
         </div>
+      </div>
+      </div>
       </div>
     </details>
 
@@ -223,15 +239,18 @@
       <div id="plans-body" hidden>
         <p class="table-hint">Estimates are per <span class="unit-price">$5</span>. Select a plan for usage limits and notes.<span id="notes-unit" hidden> Estimates in the original notes are still per $5.</span></p>
         <p class="infinity-note" id="infinity-note-table">*No published token cap. API rate limits and paid agent slots apply (extra slots may queue). One Lite user reported much slower responses during heavy use — see User report. Actual tokens per $5 are unknown.</p>
-        <table aria-labelledby="table-heading">
-          <thead><tr id="columns"></tr></thead>
-          <tbody id="rows"></tbody>
-        </table>
+        <div class="table-wrap" id="table-wrap">
+          <div class="table-light" id="table-light" aria-hidden="true"></div>
+          <table aria-labelledby="table-heading">
+            <thead><tr id="columns"></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
         <div id="empty" hidden>No plans match your search. <button type="button" id="clear">Clear search</button></div>
       </div>
     </section>
   </main>
-  <dialog id="usage" aria-labelledby="usage-title">
+  <dialog id="usage" class="bt-dialog" aria-labelledby="usage-title">
     <div class="usage-body">
       <div class="usage-head">
         <h2 id="usage-title"><svg class="icon" aria-hidden="true"><use href="icons.svg#gauge"/></svg>My usage</h2>
@@ -261,7 +280,7 @@
             </select>
           </label>
         </div>
-        <p id="usage-error" role="alert"></p>
+        <p id="usage-error" role="alert" hidden></p>
         <div role="status" aria-atomic="true">
           <div id="usage-report" hidden>
             <div class="usage-line">

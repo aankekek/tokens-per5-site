@@ -13,6 +13,26 @@ function initTracking() {
   const available = new Map(sorted(plans, "name", false).map(plan => [plan.name, plan]));
   let entries = [];
   let temporary = false;
+  let savedForPlan = false;
+  let shownError = "";
+
+  function show(el, on) {
+    if (dialog.open && window.BT) window.BT.show(el, on);
+    else el.hidden = !on;
+  }
+
+  function writeValue(id, text, animate) {
+    const el = $(id);
+    if (!el || el.textContent === text) return;
+    if (animate && dialog.open && window.BT?.swap) {
+      window.BT.swap(el, text);
+      return;
+    }
+    // A fresh node on a direct write keeps swap()'s memory in sync with what is shown.
+    const fresh = el.cloneNode(false);
+    fresh.textContent = text;
+    el.replaceWith(fresh);
+  }
 
   function read() {
     if (temporary) return;
@@ -38,10 +58,11 @@ function initTracking() {
   }
 
   function updateStorageNote() {
-    clear.hidden = !entries.some(entry => entry.plan === picker.value);
+    savedForPlan = entries.some(entry => entry.plan === picker.value);
+    show(clear, savedForPlan);
     $("usage-storage").textContent = temporary
       ? "Storage blocked. Changes last until you leave."
-      : clear.hidden ? "Saves in this browser only." : "Saved in this browser only.";
+      : savedForPlan ? "Saved in this browser only." : "Saves in this browser only.";
   }
 
   function parseAmount(text) {
@@ -56,34 +77,33 @@ function initTracking() {
     const projected = daily * length;
     const finite = plan.tokensPer5Worst > 0 && Number.isFinite(plan.pricePerMonth) && plan.pricePerMonth > 0;
     const report = $("usage-report");
-    $("daily").textContent = tokens(daily);
-    $("usage-track").hidden = !finite;
-    $("balance-label").textContent = finite ? "Tokens left" : "Tokens used";
-    $("balance").textContent = tokens(used);
-    $("projection").textContent = days === length ? "This cycle is complete."
+    const animate = dialog.open && !report.hidden;
+    // These are already mix-adjusted by initTokenMix. Never apply the chart unit.
+    const capacity = finite ? plan.tokensPer5Worst * (plan.pricePerMonth / 5) : 0;
+    const over = finite && projected > capacity;
+    const projectionText = days === length ? "This cycle is complete."
+      : over ? (used > capacity
+        ? `You’re ${tokens(used - capacity)} tokens over the monthly estimate.`
+        : `At this pace, you’ll reach the estimate on day ${Math.ceil(capacity / daily)} of ${length}.`)
       : `At this pace, you’ll use ${tokens(projected)} tokens in ${length} days.`;
-    report.classList.remove("over");
+    report.classList.toggle("over", over);
+    writeValue("daily", tokens(daily), animate);
+    show($("usage-track"), finite);
+    writeValue("balance-label", finite ? "Tokens left" : "Tokens used", animate);
+    writeValue("balance", finite ? tokens(Math.max(0, capacity - used)) : tokens(used), animate);
+    // A sentence that wraps keeps its direct text; swapping would force one line.
+    $("projection").textContent = projectionText;
     if (!finite) {
-      $("usage-share").textContent = plan.tokensPer5Worst < 0 ? "∞* Unlimited" : "No estimate";
-      $("usage-limit").textContent = "";
+      writeValue("usage-share", plan.tokensPer5Worst < 0 ? "∞* Unlimited" : "No estimate", animate);
+      writeValue("usage-limit", "", animate);
       return;
     }
-
-    // These are already mix-adjusted by initTokenMix. Never apply the chart unit.
-    const capacity = plan.tokensPer5Worst * (plan.pricePerMonth / 5);
     const share = used / capacity;
     const percentage = share * 100;
     const percent = percentage > 0 && percentage < 0.1 ? "<0.1" : Number(percentage.toFixed(1));
-    $("usage-share").textContent = percent + "% used";
-    $("usage-limit").textContent = "of " + tokens(capacity) + " tokens";
+    writeValue("usage-share", percent + "% used", animate);
+    writeValue("usage-limit", "of " + tokens(capacity) + " tokens", animate);
     $("usage-fill").style.transform = `scaleX(${Math.min(1, share)})`;
-    $("balance").textContent = tokens(Math.max(0, capacity - used));
-    if (projected > capacity) {
-      report.classList.add("over");
-      $("projection").textContent = used > capacity
-        ? `You’re ${tokens(used - capacity)} tokens over the monthly estimate.`
-        : `At this pace, you’ll reach the estimate on day ${Math.ceil(capacity / daily)} of ${length}.`;
-    }
   }
 
   function update(save) {
@@ -96,10 +116,20 @@ function initTracking() {
     const badDays = elapsed.validity.badInput || (elapsed.value !== "" && !elapsed.validity.valid);
     amount.setAttribute("aria-invalid", String(badAmount));
     elapsed.setAttribute("aria-invalid", String(badDays));
-    $("usage-error").textContent = badAmount ? "Enter a whole token count, like 250000000 or 250M."
+    const errorText = badAmount ? "Enter a whole token count, like 250000000 or 250M."
       : badDays ? `Enter 1 to ${length} whole days.` : "";
+    const error = $("usage-error");
+    if (shownError !== errorText) {
+      if (errorText) {
+        error.textContent = errorText;
+        show(error, true);
+      } else if (shownError) {
+        // Keep the old words while it closes, so the line collapses instead of vanishing.
+        show(error, false);
+      }
+      shownError = errorText;
+    }
     const complete = plan && Number.isSafeInteger(used) && Number.isInteger(days) && !badDays;
-    $("usage-report").hidden = !complete;
     if (complete) {
       render(plan, used, days, length);
       if (save) {
@@ -109,8 +139,10 @@ function initTracking() {
         write();
       }
     }
+    const report = $("usage-report");
+    show(report, Boolean(complete));
     updateStorageNote();
-    if (!temporary && !complete && !clear.hidden) $("usage-storage").textContent = "Last valid entry saved.";
+    if (!temporary && !complete && savedForPlan) $("usage-storage").textContent = "Last valid entry saved.";
   }
 
   function basis(plan) {
@@ -132,16 +164,23 @@ function initTracking() {
   function selectPlan() {
     const plan = available.get(picker.value);
     const saved = entries.find(entry => entry.plan === picker.value);
-    $("usage-fields").hidden = !plan;
-    $("usage-intro").hidden = Boolean(plan);
+    const fields = $("usage-fields");
+    show(fields, Boolean(plan));
+    show($("usage-intro"), !plan);
     const warning = !plan ? "" : isProvisional(plan) ? "This plan’s allowance is provisional."
       : /signups paused|waitlist/i.test(plan.notes || "") ? "New signups are on hold. Existing subscribers can track usage."
       : plan.name === "Mistral Vibe Pro" ? "Assumes a $300 pool for DeepSeek 1017. Access to 1214 is unverified." : "";
-    $("plan-warning").hidden = !warning;
-    $("plan-warning").textContent = warning;
+    const warningEl = $("plan-warning");
+    if (warning) {
+      warningEl.textContent = warning;
+      show(warningEl, true);
+    } else {
+      // Keep any closing warning's words until it has collapsed.
+      show(warningEl, false);
+    }
     const infinityNote = $("usage-infinity-note");
     const isInfinity = Boolean(plan && plan.tokensPer5Best < 0);
-    if (infinityNote) infinityNote.hidden = !isInfinity;
+    if (infinityNote) show(infinityNote, isInfinity);
     if (isInfinity) $("usage-share").setAttribute("aria-describedby", "usage-infinity-note");
     else $("usage-share").removeAttribute("aria-describedby");
     $("used-label").textContent = plan?.provider === "NanoGPT" ? "Input tokens used this cycle" : "Tokens used this cycle";
@@ -181,10 +220,9 @@ function initTracking() {
     picker.focus();
   });
   $("usage-open").disabled = false;
-  $("usage-open").addEventListener("click", event => {
+  $("usage-open").addEventListener("click", () => {
     read();
     loadPlans();
-    dialog.classList.toggle("from-pointer", event.detail > 0);
     dialog.showModal();
     dialog.scrollTop = 0;
   });
@@ -196,7 +234,7 @@ function initTracking() {
   dialog.addEventListener("keydown", event => {
     if (event.key !== "Tab") return;
     const first = $("usage-close");
-    const last = !clear.hidden ? clear : picker.value ? cycle : picker;
+    const last = savedForPlan ? clear : picker.value ? cycle : picker;
     if (event.shiftKey && document.activeElement === first || !event.shiftKey && document.activeElement === last) {
       event.preventDefault();
       (event.shiftKey ? last : first).focus();

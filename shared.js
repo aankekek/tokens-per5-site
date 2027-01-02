@@ -6,6 +6,17 @@ const iconSprite = new URL(
   document.currentScript?.src || document.querySelector('script[src$="shared.js"]')?.src || location.href
 ).pathname;
 const iconSvg = id => `<svg class="icon" aria-hidden="true"><use href="${iconSprite}#${id}"/></svg>`;
+// Buttery: the movement kit loads once for every page. start() also picks up controls added later.
+const motionReady = import(new URL("buttery.js", document.currentScript?.src || location.href).href)
+  .then(bt => {
+    window.BT = bt;
+    bt.start();
+    return bt;
+  })
+  .catch(error => {
+    console.warn("Motion kit unavailable", error);
+    return null;
+  });
 const dateFormat = new Intl.DateTimeFormat("en-US", {
   month: "short", day: "numeric", year: "numeric", timeZone: "UTC"
 });
@@ -174,7 +185,7 @@ function updateMethodEstimates() {
   }
 }
 
-function applyUnit(amount) {
+function applyUnit(amount, { animate = false } = {}) {
   const unit = amount === 10 ? 10 : 5;
   multiplier = unit / 5;
   const title = "Tokens per " + price(unit);
@@ -193,8 +204,10 @@ function applyUnit(amount) {
     field.textContent = tokenEstimate(Number(field.dataset.per5));
   }
   const notesUnit = $("notes-unit");
-  if (notesUnit) notesUnit.hidden = multiplier === 1;
-  if (typeof window.__unitRedraw === "function") window.__unitRedraw();
+  if (notesUnit && typeof window.__unitRedraw !== "function") notesUnit.hidden = multiplier === 1;
+  window.__unitAnimate = animate;
+  if (typeof window.__unitRedraw === "function") window.__unitRedraw(animate);
+  window.__unitAnimate = false;
 }
 
 function readStoredUnit() {
@@ -226,8 +239,13 @@ function bindUnitControls(redraw) {
     input.addEventListener("change", () => {
       if (!input.checked) return;
       const amount = Number(input.value) === 10 ? 10 : 5;
-      writeStoredUnit(amount);
-      applyUnit(amount);
+      const change = () => {
+        writeStoredUnit(amount);
+        applyUnit(amount, { animate: true });
+      };
+      const glideTargets = [...document.querySelectorAll("[data-unit-glide]")];
+      if (window.BT && glideTargets.length) window.BT.glide(glideTargets, change);
+      else change();
     });
   }
   const initial = readStoredUnit();
@@ -421,6 +439,88 @@ function planFragment(plan) {
     .replace(/^-+|-+$/g, "");
 }
 
+function setFoldOpen(details, open, animate = true) {
+  if (!details) return;
+  if (typeof details._setFold === "function") {
+    details._setFold(open, animate);
+    return;
+  }
+  details.open = open;
+}
+
+function setupFold(details) {
+  const body = details.querySelector(":scope > .fold-body");
+  if (!body) return;
+  const summary = details.querySelector(":scope > summary");
+  let running = null;
+  const pace = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bt-pace")) || 1;
+  const ease = () => getComputedStyle(document.documentElement).getPropertyValue("--bt-ease").trim() || "cubic-bezier(.2, .7, .2, 1)";
+  const apply = (open, animate = true) => {
+    const current = details.open ? body.getBoundingClientRect().height : 0;
+    running?.cancel();
+    running = null;
+    const can = animate && window.BT && !matchMedia("(prefers-reduced-motion: reduce)").matches && pace() > .01;
+    const frame = height => ({ height: height + "px", overflow: "clip", boxSizing: "border-box" });
+    if (open) {
+      details.open = true;
+      details.classList.add("fold-open");
+      body.classList.add("is-open");
+      if (!can) {
+        body.style.visibility = body.style.overflow = body.style.boxSizing = "";
+        return;
+      }
+      body.style.visibility = "visible";
+      const full = body.getBoundingClientRect().height;
+      const footer = document.querySelector("footer");
+      const top = details.getBoundingClientRect().top;
+      const summaryHeight = summary?.getBoundingClientRect().height || 0;
+      const cap = innerHeight - top - summaryHeight + (footer?.getBoundingClientRect().height || 0) + 48;
+      const target = Math.min(full, Math.max(120, cap));
+      const move = body.animate([frame(current), frame(target)], { duration: 280 * pace(), easing: ease() });
+      running = move;
+      move.onfinish = () => {
+        if (running !== move) return;
+        running = null;
+        body.style.visibility = body.style.overflow = body.style.boxSizing = "";
+      };
+    } else {
+      details.classList.remove("fold-open");
+      if (!details.open) {
+        body.classList.remove("is-open");
+        return;
+      }
+      body.style.visibility = "visible";
+      body.classList.remove("is-open");
+      if (!can) {
+        body.style.visibility = body.style.overflow = body.style.boxSizing = "";
+        details.open = false;
+        return;
+      }
+      const move = body.animate([frame(current), frame(0)], { duration: 280 * pace(), easing: ease() });
+      running = move;
+      move.onfinish = () => {
+        if (running !== move) return;
+        running = null;
+        body.style.visibility = body.style.overflow = body.style.boxSizing = "";
+        if (!details.classList.contains("fold-open")) details.open = false;
+      };
+    }
+  };
+  details._setFold = apply;
+  details.addEventListener("click", event => {
+    const target = event.target.closest("summary");
+    if (!target || target.parentElement !== details) return;
+    event.preventDefault();
+    apply(!details.classList.contains("fold-open"), true);
+  });
+  if (details.open) {
+    details.classList.add("fold-open");
+    body.classList.add("is-open");
+  }
+}
+
+document.querySelectorAll("details.fold").forEach(setupFold);
+
 // All provider shells and the home page use the same navigation and export.
 function setupNavigation() {
   const download = $("download");
@@ -438,7 +538,10 @@ function setupNavigation() {
   toggle.addEventListener("click", () => {
     toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true"));
   });
-  const closeMenu = () => toggle.setAttribute("aria-expanded", "false");
+  const closeMenu = () => {
+    toggle.setAttribute("aria-expanded", "false");
+    window.BT?.shine(links);
+  };
   links.addEventListener("click", closeMenu);
   function closeOutside(event) {
     if (!toggle.contains(event.target) && !links.contains(event.target)) closeMenu();

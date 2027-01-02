@@ -5,9 +5,39 @@ const expandedPlans = new Set();
 const tableSort = { key: "tokensPer5Worst", descending: true };
 let openProvider = null;
 let plansOpen = false;
-let lastSortAt = 0;
 let originalPlans = [];
 let tokenMix = defaultMix;
+let dragActive = false;
+let customMixActive = false;
+let barsFlowStop = null;
+let tableMotionEnabled = false;
+let chartValuesReady = false;
+
+function setBarsFlow(on) {
+  if (on && !barsFlowStop && window.BT) barsFlowStop = window.BT.flow($("bars"));
+  else if (!on && barsFlowStop) {
+    barsFlowStop();
+    barsFlowStop = null;
+  }
+}
+
+function setTableFlow(on) {
+  tableMotionEnabled = Boolean(on);
+}
+
+function setFlows(on) {
+  setBarsFlow(on);
+  setTableFlow(on);
+}
+
+function syncCustomMix(animate = true) {
+  const el = $("custom-mix");
+  if (!el) return;
+  const mixOpen = $("mix-toggle")?.getAttribute("aria-expanded") === "true";
+  const visible = customMixActive && !mixOpen;
+  if (animate && window.BT) window.BT.show(el, visible);
+  else el.hidden = !visible;
+}
 
 // Flatten structured user reports for search; absent reports contribute "".
 function userReportText(plan) {
@@ -19,7 +49,6 @@ function userReportText(plan) {
     .join(" ");
 }
 
-const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isProvisional = plan => plan.provider === "OpenDesign" && /provisional/i.test(plan.notes || "");
 
 // Providers claiming zero data retention by default, including upstream.
@@ -109,25 +138,48 @@ function gridColumnCount(grid) {
   return cols.trim().split(/\s+/).length;
 }
 
-function closeProviderGroup(returnFocus = false) {
+const motionPace = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bt-pace")) || 1;
+
+function disposePanel(panel) {
+  if (panel._removeTimer) {
+    clearTimeout(panel._removeTimer);
+    panel._removeTimer = null;
+  }
+  panel.remove();
+}
+
+function closeProviderGroup(returnFocus = false, animate = true) {
   const grid = $("provider-grid");
-  const panel = grid.querySelector(".dir-tiers");
+  const panels = [...grid.querySelectorAll(".dir-tiers")];
   const prevTrigger = openProvider ? grid.querySelector(`.dir-toggle[data-provider="${CSS.escape(openProvider)}"]`) : null;
-  const focusInside = panel && panel.contains(document.activeElement);
-  if (panel) panel.remove();
+  const focusInside = panels.some(panel => panel.contains(document.activeElement));
+  for (const panel of panels) {
+    if (panel.dataset.closing !== undefined) continue;
+    panel.dataset.closing = "";
+    panel.inert = true;
+    if (animate && window.BT) {
+      window.BT.show(panel, false);
+      panel._removeTimer = setTimeout(() => {
+        panel._removeTimer = null;
+        panel.remove();
+      }, 600 * motionPace());
+    } else {
+      disposePanel(panel);
+    }
+  }
   for (const item of grid.querySelectorAll(".dir-item.is-open")) item.classList.remove("is-open");
   for (const btn of grid.querySelectorAll(".dir-toggle[aria-expanded='true']")) btn.setAttribute("aria-expanded", "false");
   openProvider = null;
   if ((returnFocus || focusInside) && prevTrigger) prevTrigger.focus();
 }
 
-function openProviderGroup(provider) {
+function openProviderGroup(provider, animate = true) {
   const grid = $("provider-grid");
   if (openProvider === provider) {
-    closeProviderGroup(true);
+    closeProviderGroup(true, animate);
     return;
   }
-  closeProviderGroup(false);
+  closeProviderGroup(false, animate);
   const items = [...grid.querySelectorAll(".dir-item")];
   const index = items.findIndex(el => el.dataset.provider === provider);
   if (index === -1) return;
@@ -143,30 +195,44 @@ function openProviderGroup(provider) {
   const color = providerColor(provider);
   const tiers = providerTiers(provider);
 
-  const panel = element("div", "dir-tiers");
-  panel.setAttribute("role", "region");
-  panel.setAttribute("aria-label", provider + " plans");
-  if (color) panel.style.setProperty("--provider", color);
-
-  const list = element("ul", "dir-tier-list");
-  for (const plan of tiers) {
-    const li = element("li");
-    const a = element("a", "dir-tier-link");
-    a.href = slug ? `${slug}/#${planFragment(plan)}` : `#plan-${plans.indexOf(plan)}`;
-    const name = element("span", "dir-tier-name", plan.name);
-    if (isProvisional(plan)) {
-      name.append(" ", element("span", "badge-provisional", "Provisional"));
+  let panel = grid.querySelector(`.dir-tiers[data-provider="${CSS.escape(provider)}"]`);
+  if (panel) {
+    if (panel._removeTimer) {
+      clearTimeout(panel._removeTimer);
+      panel._removeTimer = null;
     }
-    const cost = element("span", "dir-tier-price", price(plan.pricePerMonth) + "/mo");
-    a.append(name, cost);
-    li.append(a);
-    list.append(li);
+    delete panel.dataset.closing;
+    panel.inert = false;
+  } else {
+    panel = element("div", "dir-tiers");
+    panel.dataset.provider = provider;
+    panel.setAttribute("role", "region");
+    panel.setAttribute("aria-label", provider + " plans");
+    if (color) panel.style.setProperty("--provider", color);
+
+    const list = element("ul", "dir-tier-list");
+    for (const plan of tiers) {
+      const li = element("li");
+      const a = element("a", "dir-tier-link");
+      a.href = slug ? `${slug}/#${planFragment(plan)}` : `#plan-${plans.indexOf(plan)}`;
+      const name = element("span", "dir-tier-name", plan.name);
+      if (isProvisional(plan)) {
+        name.append(" ", element("span", "badge-provisional", "Provisional"));
+      }
+      const cost = element("span", "dir-tier-price", price(plan.pricePerMonth) + "/mo");
+      a.append(name, cost);
+      li.append(a);
+      list.append(li);
+    }
+    panel.append(list);
+    panel.hidden = true;
   }
-  panel.append(list);
 
   const cols = gridColumnCount(grid);
   const rowEnd = Math.min(items.length - 1, Math.floor(index / cols) * cols + cols - 1);
   items[rowEnd].after(panel);
+  if (animate && window.BT) window.BT.show(panel, true);
+  else panel.hidden = false;
 }
 
 function buildDirectory() {
@@ -218,16 +284,18 @@ function addChartDetails(item, plan, planId) {
   button.setAttribute("aria-label", "Details for " + plan.name);
   button.setAttribute("aria-controls", panel.id);
   button.innerHTML = "Details" + iconSvg("chevron");
-  function show(open) {
-    button.setAttribute("aria-expanded", String(open));
-    panel.hidden = !open;
-    if (open && !panel.firstChild) panel.append(planDetails(plan));
-  }
-  show(chartOpen.has(plan));
+  const initiallyOpen = chartOpen.has(plan);
+  button.setAttribute("aria-expanded", String(initiallyOpen));
+  panel.hidden = !initiallyOpen;
+  if (initiallyOpen) panel.append(planDetails(plan));
   button.addEventListener("click", () => {
-    if (panel.hidden) chartOpen.add(plan);
+    const open = button.getAttribute("aria-expanded") !== "true";
+    if (open) chartOpen.add(plan);
     else chartOpen.delete(plan);
-    show(panel.hidden);
+    button.setAttribute("aria-expanded", String(open));
+    if (open && !panel.firstChild) panel.append(planDetails(plan));
+    if (window.BT) window.BT.show(panel, open);
+    else panel.hidden = !open;
   });
   bindEscape(button, panel);
   item.append(button, panel);
@@ -239,13 +307,16 @@ function initChartControls() {
   for (const button of controls) {
     const panel = $(button.getAttribute("aria-controls"));
     button.addEventListener("click", event => {
-      const opening = panel.hidden;
+      const opening = button.getAttribute("aria-expanded") !== "true";
       for (const other of controls) {
         const show = opening && button === other;
-        $(other.getAttribute("aria-controls")).hidden = !show;
+        const otherPanel = $(other.getAttribute("aria-controls"));
         other.setAttribute("aria-expanded", String(show));
+        if (window.BT) window.BT.show(otherPanel, show);
+        else otherPanel.hidden = !show;
       }
-      if (opening && !event.detail) panel.querySelector("input, .filter-chip").focus();
+      syncCustomMix();
+      if (opening && !event.detail) panel.querySelector("input, .filter-chip")?.focus();
     });
     bindEscape(button, panel);
   }
@@ -276,29 +347,37 @@ function saveMix() {
 
 function initTokenMix() {
   const inputs = [...document.querySelectorAll(".token-mix input")];
-  const shares = [$("cached-share"), $("fresh-share"), $("output-share")];
   let editing, keep, heldValue;
 
   function applyMix(mix) {
     tokenMix = mix;
-    $("custom-mix").hidden = mix.every((share, index) => share === defaultMix[index]);
+    customMixActive = !mix.every((share, index) => share === defaultMix[index]);
     $("custom-mix").textContent = `${mix[0]}% cached · ${mix[1]}% fresh · ${mix[2]}% output`;
+    $("mix-text").textContent = `${mix[0]}% cached · ${mix[1]}% fresh · ${mix[2]}% output`;
+    syncCustomMix(false);
     inputs.forEach((input, i) => {
       const label = mix[i] + "%";
       input.value = mix[i];
       input.setAttribute("aria-valuetext", label);
-      input.nextElementSibling.textContent = shares[i].textContent = label;
+      input.nextElementSibling.textContent = label;
     });
     // Keep object identities for open details, always scale from the original CSV values.
     plans.forEach((plan, i) => Object.assign(plan, estimatesAtMix(originalPlans[i], mix)));
     updateMethodEstimates();
   }
 
-  function changeMix(mix, animate) {
+  function changeMix(mix) {
     applyMix(mix);
     saveMix();
-    drawChart(animate);
-    drawTable(true);
+    const animateValues = !dragActive;
+    drawChart(animateValues);
+    drawTable(animateValues);
+  }
+
+  function endDrag() {
+    if (!dragActive) return;
+    dragActive = false;
+    $("rankings").classList.remove("is-dragging");
   }
 
   inputs.forEach((input, i) => {
@@ -314,12 +393,24 @@ function initTokenMix() {
       mix[i] = input.valueAsNumber;
       mix[keep] = Math.min(heldValue, 100 - mix[i]);
       mix[3 - i - keep] = 100 - mix[i] - mix[keep];
-      changeMix(mix, input.matches(":active"));
+      const dragging = input.matches(":active");
+      if (dragging !== dragActive) {
+        dragActive = dragging;
+        $("rankings").classList.toggle("is-dragging", dragging);
+      }
+      changeMix(mix);
     });
+    input.addEventListener("change", endDrag);
+    input.addEventListener("pointerup", endDrag);
+    input.addEventListener("pointercancel", endDrag);
+    input.addEventListener("blur", endDrag);
   });
-  $("mix-reset").addEventListener("click", event => {
+  window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", endDrag);
+  $("mix-reset").addEventListener("click", () => {
     editing = undefined;
-    changeMix(defaultMix, event.detail > 0);
+    endDrag();
+    changeMix(defaultMix);
   });
   // Reload can retain an older history entry even after the last slider change.
   const saved = history.state?.home?.mix;
@@ -351,6 +442,7 @@ function createChartRow(plan) {
     label.lastElementChild.append(" ", element("span", "badge-provisional", "Provisional"));
   }
 
+  item.dataset.planId = planId;
   const position = element("span", "rank", "—");
   if (!plan.tokensPer5Best) position.setAttribute("aria-hidden", "true");
   const monthly = element("span", "monthly", price(plan.pricePerMonth));
@@ -362,31 +454,41 @@ function createChartRow(plan) {
   range.append(solid);
   track.append(range);
 
-  const worst = element("span", "worst", "—");
-  const best = element("span", "best", "—");
-  worst.prepend(element("span", "sr", "Worst case "));
-  best.prepend(element("span", "sr", "Best case "));
+  const worst = element("span", "worst");
+  const best = element("span", "best");
+  const worstNum = element("span", "num", "—");
+  const bestNum = element("span", "num", "—");
+  worst.append(element("span", "sr", "Worst case "), worstNum);
+  best.append(element("span", "sr", "Best case "), bestNum);
 
   const dest = element("span", "sr", ` Open ${plan.provider} page for ${plan.name}`);
   link.append(position, label, monthly, track, worst, best, dest);
   item.append(link);
   addChartDetails(item, plan, planId);
-  return { item, link, position, range, solid, worst, best };
+  return { item, link, position, range, solid, worst, best, worstNum, bestNum };
 }
 
-function drawChart(animateSort = false) {
+function drawChart(animateValues = Boolean(window.__unitAnimate)) {
   const filters = [...activeFilters].map(key => chartFilters[key]);
   const visible = plans.filter(plan => filters.every(matches => matches(plan)));
   for (const chip of filterChips) {
     chip.setAttribute("aria-pressed", String(activeFilters.has(chip.dataset.filter)));
   }
-  $("filter-count").hidden = $("filter-reset").hidden = !filters.length;
-  $("filter-total").hidden = !filters.length;
-  $("filter-total").textContent = filters.length;
-  $("filter-count").textContent = filters.length ? `Showing ${visible.length} of ${plans.length} plans` : "";
-  $("chart-empty").hidden = visible.length > 0;
+  $("filters-toggle").classList.toggle("has-filters", filters.length > 0);
+  if (filters.length) {
+    $("filter-total").textContent = String(filters.length);
+    $("filter-count").textContent = `Showing ${visible.length} of ${plans.length} plans`;
+  }
+  $("filter-summary").toggleAttribute("data-open", filters.length > 0);
+  const chartEmpty = $("chart-empty");
+  if (window.BT) window.BT.show(chartEmpty, visible.length === 0);
+  else chartEmpty.hidden = visible.length > 0;
   const chartNote = $("infinity-note");
-  if (chartNote) chartNote.hidden = !visible.some(plan => plan.tokensPer5Best < 0);
+  if (chartNote) {
+    const showNote = visible.some(plan => plan.tokensPer5Best < 0);
+    if (window.BT) window.BT.show(chartNote, showNote);
+    else chartNote.hidden = !showNote;
+  }
 
   const key = $("ranking").value;
   const ranked = sorted(visible, key, key.startsWith("tokens"));
@@ -399,22 +501,12 @@ function drawChart(animateSort = false) {
   $("axis").replaceChildren(...[0, 1, 2, 3, 4].map(i => element("span", "", tokens(max * multiplier * i / 4))));
   $("bars").setAttribute("aria-label", "Plans sorted by " + $("ranking").selectedOptions[0].text);
 
-  const now = performance.now();
-  const shouldAnimate = animateSort && !reducedMotion() && (now - lastSortAt > 250);
-  if (animateSort) lastSortAt = now;
-
-  const prevTop = new Map();
-  if (shouldAnimate) {
-    for (const li of $("bars").children) {
-      const id = li.firstElementChild?.dataset.planId;
-      if (id) prevTop.set(id, li.getBoundingClientRect().top);
-    }
-  }
-
   let rank = 0;
+  const widths = [];
   const items = ranked.map(plan => {
     if (!chartRows.has(plan)) chartRows.set(plan, createChartRow(plan));
-    const { item, link, position, range, solid, worst, best } = chartRows.get(plan);
+    const entry = chartRows.get(plan);
+    const { item, link, position, range, solid } = entry;
     const hasEstimate = plan.tokensPer5Best !== 0;
     const isUnlimited = plan.tokensPer5Best < 0;
     const unitLabel = price(5 * multiplier);
@@ -424,32 +516,45 @@ function drawChart(animateSort = false) {
         ? `Worst case ${wholeTokens.format(plan.tokensPer5Worst * multiplier)}, best case ${wholeTokens.format(plan.tokensPer5Best * multiplier)} tokens per ${unitLabel}. Open ${plan.name} on ${plan.provider}.`
         : `No estimate available. Open ${plan.name} on ${plan.provider}.`;
 
-    range.style.width = isUnlimited ? "100%" : (plan.tokensPer5Best / max * 100) + "%";
-    solid.style.width = (plan.tokensPer5Worst / (plan.tokensPer5Best || 1) * 100) + "%";
+    widths.push({
+      range,
+      solid,
+      rangeWidth: isUnlimited ? "100%" : (plan.tokensPer5Best / max * 100) + "%",
+      solidWidth: (plan.tokensPer5Worst / (plan.tokensPer5Best || 1) * 100) + "%"
+    });
     position.textContent = hasEstimate ? String(++rank).padStart(2, "0") : "—";
-    worst.lastChild.data = tokenEstimate(plan.tokensPer5Worst);
-    best.lastChild.data = tokenEstimate(plan.tokensPer5Best);
+    const worstText = tokenEstimate(plan.tokensPer5Worst);
+    const bestText = tokenEstimate(plan.tokensPer5Best);
+    if (animateValues && window.BT && window.BT.swap) {
+      window.BT.swap(entry.worstNum, worstText);
+      window.BT.swap(entry.bestNum, bestText);
+    } else {
+      // Swap on a fresh span when writing directly, so swap()'s memory never goes stale.
+      for (const [key, text] of [["worstNum", worstText], ["bestNum", bestText]]) {
+        if (entry[key].textContent === text) continue;
+        const fresh = element("span", "num", text);
+        entry[key].replaceWith(fresh);
+        entry[key] = fresh;
+      }
+    }
     return item;
   });
   const bars = $("bars");
-  if (bars.childElementCount !== items.length || items.some((item, i) => bars.children[i] !== item)) {
-    bars.replaceChildren(...items);
+  const existing = [...bars.children].filter(el => !el.hasAttribute("data-bt-ghost"));
+  const wanted = new Set(items);
+  for (const el of existing) if (!wanted.has(el)) el.remove();
+  let ref = null;
+  for (let i = items.length - 1; i >= 0; i--) {
+    const item = items[i];
+    let next = item.nextElementSibling;
+    while (next && next.hasAttribute("data-bt-ghost")) next = next.nextElementSibling;
+    if (item.parentElement !== bars || next !== ref) bars.insertBefore(item, ref);
+    ref = item;
   }
-
-  if (shouldAnimate && prevTop.size) {
-    for (const li of $("bars").children) {
-      const id = li.firstElementChild?.dataset.planId;
-      const oldY = prevTop.get(id);
-      if (oldY === undefined) continue;
-      const deltaY = oldY - li.getBoundingClientRect().top;
-      if (Math.abs(deltaY) < 1) continue;
-      li.style.transform = `translateY(${deltaY}px)`;
-      li.style.transition = "none";
-      requestAnimationFrame(() => {
-        li.style.transition = "transform 180ms ease-out";
-        li.style.transform = "";
-      });
-    }
+  // Set bar widths after the rows are in their places, so the width transition runs on stable rows.
+  for (const { range, solid, rangeWidth, solidWidth } of widths) {
+    range.style.width = rangeWidth;
+    solid.style.width = solidWidth;
   }
 }
 
@@ -469,11 +574,108 @@ const extraFields = [
   ["notes", "Notes"]
 ];
 
-function setPlansOpen(open) {
+const sortWrapShowing = new WeakMap();
+
+function showSortWrap(on) {
+  const el = $("table-sort-wrap");
+  const running = sortWrapShowing.get(el);
+  if (running ? running.on === on : !el.hidden === on) return;
+  const pace = motionPace();
+  if (!window.BT || matchMedia("(prefers-reduced-motion: reduce)").matches || pace <= .01) {
+    running?.move.cancel();
+    sortWrapShowing.delete(el);
+    el.hidden = !on;
+    return;
+  }
+  const wasHidden = el.hidden;
+  const computed = getComputedStyle(el);
+  const curW = wasHidden ? 0 : el.getBoundingClientRect().width;
+  const curH = wasHidden ? 0 : el.getBoundingClientRect().height;
+  const curOpacity = wasHidden ? 0 : parseFloat(computed.opacity);
+  const curMarginInline = wasHidden ? 0 : parseFloat(computed.marginInlineStart) || 0;
+  const curMarginBlock = wasHidden ? 0 : parseFloat(computed.marginBlockStart) || 0;
+  running?.move.cancel();
+  sortWrapShowing.delete(el);
+  el.hidden = false;
+  const grid = matchMedia("(max-width: 1020px)").matches;
+  const toolbarStyle = getComputedStyle(el.parentElement);
+  const gap = parseFloat(grid ? toolbarStyle.rowGap : toolbarStyle.columnGap) || 20;
+  const full = el.getBoundingClientRect();
+  const ease = getComputedStyle(document.documentElement).getPropertyValue("--bt-ease").trim() || "cubic-bezier(.2, .7, .2, 1)";
+  let frames;
+  if (grid) {
+    const openFrame = { height: full.height + "px", marginTop: "0px", opacity: 1, overflow: "clip", boxSizing: "border-box" };
+    const shutFrame = { height: "0px", marginTop: -gap + "px", opacity: 0, overflow: "clip", boxSizing: "border-box" };
+    const from = { height: curH + "px", marginTop: curMarginBlock + "px", opacity: curOpacity, overflow: "clip", boxSizing: "border-box" };
+    frames = on ? [wasHidden ? shutFrame : from, openFrame] : [from, shutFrame];
+  } else {
+    const openFrame = { width: full.width + "px", marginLeft: "0px", opacity: 1, overflow: "clip", boxSizing: "border-box" };
+    const shutFrame = { width: "0px", marginLeft: -gap + "px", opacity: 0, overflow: "clip", boxSizing: "border-box" };
+    const from = { width: curW + "px", marginLeft: curMarginInline + "px", opacity: curOpacity, overflow: "clip", boxSizing: "border-box" };
+    frames = on ? [wasHidden ? shutFrame : from, openFrame] : [from, shutFrame];
+  }
+  const move = el.animate(frames, { duration: 200 * pace, easing: ease });
+  sortWrapShowing.set(el, { on, move });
+  move.onfinish = () => {
+    if (sortWrapShowing.get(el)?.move !== move) return;
+    sortWrapShowing.delete(el);
+    el.hidden = !on;
+  };
+}
+
+const plansBodyShowing = new WeakMap();
+
+function showPlansBody(on) {
+  const el = $("plans-body");
+  const running = plansBodyShowing.get(el);
+  if (running ? running.on === on : !el.hidden === on) return;
+  const pace = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bt-pace")) || 1;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!window.BT || reduced || pace <= .01) {
+    running?.move.cancel();
+    plansBodyShowing.delete(el);
+    el.hidden = !on;
+    return;
+  }
+  const currentHeight = el.hidden ? 0 : el.getBoundingClientRect().height;
+  const currentOpacity = el.hidden ? 0 : getComputedStyle(el).opacity;
+  running?.move.cancel();
+  plansBodyShowing.delete(el);
+  el.hidden = false;
+  const full = el.getBoundingClientRect().height;
+  const top = el.getBoundingClientRect().top;
+  const footer = document.querySelector("footer");
+  const cap = Math.max(160, innerHeight - top + (footer?.getBoundingClientRect().height || 0) + 48);
+  const openHeight = Math.min(full, cap);
+  const ease = getComputedStyle(document.documentElement).getPropertyValue("--bt-ease").trim() || "cubic-bezier(.2, .7, .2, 1)";
+  const shown = { height: openHeight + "px", opacity: 1, overflow: "clip", boxSizing: "border-box" };
+  const hiddenState = { height: 0, minHeight: 0, paddingBlock: 0, marginBlock: 0, borderBlockWidth: 0, opacity: 0, overflow: "clip", boxSizing: "border-box" };
+  const now = { ...shown, height: currentHeight + "px", opacity: currentOpacity };
+  const move = el.animate(on ? [now, shown] : [now, hiddenState], { duration: 280 * pace, easing: ease });
+  plansBodyShowing.set(el, { on, move });
+  move.onfinish = () => {
+    if (plansBodyShowing.get(el)?.move !== move) return;
+    plansBodyShowing.delete(el);
+    el.hidden = !on;
+  };
+}
+
+function setPlansOpen(open, animate = true) {
   plansOpen = Boolean(open);
   $("plans-toggle").setAttribute("aria-expanded", String(plansOpen));
-  $("plans-body").hidden = !plansOpen;
-  $("table-sort-wrap").hidden = !plansOpen;
+  const body = $("plans-body");
+  const sortWrap = $("table-sort-wrap");
+  if (animate && window.BT) {
+    showSortWrap(plansOpen);
+    showPlansBody(plansOpen);
+  } else {
+    sortWrapShowing.get(sortWrap)?.move.cancel();
+    sortWrapShowing.delete(sortWrap);
+    plansBodyShowing.get(body)?.move.cancel();
+    plansBodyShowing.delete(body);
+    sortWrap.hidden = !plansOpen;
+    body.hidden = !plansOpen;
+  }
 }
 
 function changeSort(key) {
@@ -513,7 +715,7 @@ function initTable() {
 }
 
 function revealPlan(id) {
-  if (!plansOpen) setPlansOpen(true);
+  if (!plansOpen) setPlansOpen(true, false);
   if (!$(id)) {
     $("search").value = "";
     drawTable();
@@ -525,34 +727,91 @@ function revealPlan(id) {
   if (button) button.focus();
 }
 
-function setExpanded(info, button, plan, expanded) {
-  button.setAttribute("aria-expanded", String(expanded));
-  info.hidden = !expanded;
-  if (expanded && !info.firstChild) {
-    const cell = element("td");
-    cell.colSpan = fields.length;
-    cell.append(planDetails(plan));
-    info.append(cell);
+const tableRows = new Map();
+
+function createTableRow(plan) {
+  const planId = "plan-" + plans.indexOf(plan);
+  const row = document.createElement("tr");
+  row.id = planId;
+  row.dataset.planId = planId;
+  row.tabIndex = -1;
+  const info = element("tr", "more");
+  const body = element("div", "more-body");
+  body.id = planId + "-info";
+  body.hidden = true;
+  const cell = element("td");
+  cell.colSpan = fields.length;
+  cell.append(body);
+  info.append(cell);
+  const button = element("button", "expand");
+  button.setAttribute("aria-controls", body.id);
+  bindEscape(button, body);
+  button.type = "button";
+  button.innerHTML = iconSvg("chevron");
+  const label = planLabel(plan, "");
+  if (isProvisional(plan)) {
+    label.lastElementChild.append(" ", element("span", "badge-provisional", "Provisional"));
+  }
+  button.append(label, element("span", "sr", " usage limits, speed and notes"));
+  button.setAttribute("aria-expanded", "false");
+  info.dataset.planId = planId;
+  const entry = { row, info, body, button, plan, cells: {} };
+  button.addEventListener("click", () => {
+    const open = button.getAttribute("aria-expanded") !== "true";
+    if (open) expandedPlans.add(plan);
+    else expandedPlans.delete(plan);
+    setExpanded(entry, open);
+  });
+  for (const [key, labelText, format] of fields) {
+    const cell = element(key === "name" ? "th" : "td", key);
+    cell.dataset.label = labelText;
+    if (key === "name") {
+      cell.scope = "row";
+      cell.append(button);
+    } else if (key === "source" && /^https?:\/\//i.test(plan.source)) {
+      cell.append(sourceLink(plan));
+    } else {
+      cell.textContent = (format ? format(plan[key]) : plan[key]) || "—";
+    }
+    row.append(cell);
+    entry.cells[key] = cell;
+  }
+  updateTableRowTokens(entry, plan);
+  tableRows.set(plan, entry);
+  return entry;
+}
+
+function updateTableRowTokens(entry, plan, animate = false) {
+  const tableVisible = plansOpen && !$("plans-body").hidden;
+  for (const key of ["tokensPer5Worst", "tokensPer5Best"]) {
+    const text = tokenEstimate(plan[key]);
+    if (animate && tableVisible && window.BT?.swap) {
+      window.BT.swap(entry.cells[key], text);
+    } else if (entry.cells[key].textContent !== text) {
+      // Fresh cell on a direct write keeps swap()'s memory in sync with what is shown.
+      const fresh = entry.cells[key].cloneNode(false);
+      fresh.textContent = text;
+      entry.cells[key].replaceWith(fresh);
+      entry.cells[key] = fresh;
+    }
+    if (plan[key] < 0) entry.cells[key].setAttribute("aria-describedby", "infinity-note-table");
+    else entry.cells[key].removeAttribute("aria-describedby");
   }
 }
 
-function drawTable(mixChanged = false) {
-  const query = $("search").value.trim().toLowerCase();
-  // A search can match a formatted token value, so run the full search when active.
-  if (mixChanged && !query && $("rows").childElementCount === plans.length * 2) {
-    const rows = $("rows");
-    const ordered = sorted(plans, tableSort.key, tableSort.descending);
-    const pairs = ordered.flatMap(plan => {
-      const row = $("plan-" + plans.indexOf(plan));
-      row.querySelector(".tokensPer5Worst").textContent = tokenEstimate(plan.tokensPer5Worst);
-      row.querySelector(".tokensPer5Best").textContent = tokenEstimate(plan.tokensPer5Best);
-      return [row, row.nextElementSibling];
-    });
-    if (pairs.some((row, i) => rows.children[i] !== row)) rows.replaceChildren(...pairs);
-    const tableNoteFast = $("infinity-note-table");
-    if (tableNoteFast) tableNoteFast.hidden = !plans.some(plan => plan.tokensPer5Best < 0);
-    return;
+function setExpanded(entry, expanded, animate = true) {
+  entry.button.setAttribute("aria-expanded", String(expanded));
+  if (expanded && !entry.body.firstChild) {
+    entry.body.append(planDetails(entry.plan));
   }
+  if (animate && window.BT) window.BT.show(entry.body, expanded);
+  else entry.body.hidden = !expanded;
+}
+
+let tableWrapAnim = null;
+
+function drawTable(animateValues = Boolean(window.__unitAnimate)) {
+  const query = $("search").value.trim().toLowerCase();
   const matches = values => values.join(" ").toLowerCase().includes(query);
   const inDetails = new Set();
   const visible = plans.filter(plan => {
@@ -574,111 +833,250 @@ function drawTable(mixChanged = false) {
     else th.removeAttribute("aria-sort");
   }
   const tableNote = $("infinity-note-table");
-  if (tableNote) tableNote.hidden = !visible.some(plan => plan.tokensPer5Best < 0);
+  if (tableNote) {
+    const showNote = visible.some(plan => plan.tokensPer5Best < 0);
+    if (window.BT) window.BT.show(tableNote, showNote);
+    else tableNote.hidden = !showNote;
+  }
   $("matches").textContent = `${visible.length} of ${plans.length} plans`;
-  $("empty").hidden = visible.length > 0;
+  const empty = $("empty");
+  if (window.BT) window.BT.show(empty, visible.length === 0);
+  else empty.hidden = visible.length > 0;
   $("table-sort").value = key;
-  $("direction").textContent = descending ? "Descending ↓" : "Ascending ↑";
-  $("rows").replaceChildren();
+  const directionText = descending ? "Descending ↓" : "Ascending ↑";
+  const direction = $("direction");
+  if (direction.textContent !== directionText) {
+    if (chartValuesReady && window.BT?.swap) window.BT.swap(direction, directionText);
+    else direction.textContent = directionText;
+  }
+  const rows = $("rows");
+  const orderedNodes = [];
   for (const plan of sorted(visible, key, descending)) {
-    const row = document.createElement("tr");
-    const planId = "plan-" + plans.indexOf(plan);
-    row.id = planId;
-    row.dataset.planId = planId;
-    row.tabIndex = -1;
-    const info = element("tr", "more");
-    info.id = planId + "-info";
-    info.hidden = true;
-    const button = element("button", "expand");
-    button.setAttribute("aria-controls", info.id);
-    bindEscape(button, info);
-    button.type = "button";
-    button.innerHTML = iconSvg("chevron");
-    const label = planLabel(plan, "");
-    if (isProvisional(plan)) {
-      label.lastElementChild.append(" ", element("span", "badge-provisional", "Provisional"));
-    }
-    button.append(label, element("span", "sr", " usage limits, speed and notes"));
-    button.setAttribute("aria-expanded", "false");
-    button.addEventListener("click", () => {
-      const open = button.getAttribute("aria-expanded") !== "true";
-      if (open) expandedPlans.add(plan);
-      else expandedPlans.delete(plan);
-      setExpanded(info, button, plan, open);
-    });
-    for (const [key, labelText, format] of fields) {
-      const cell = element(key === "name" ? "th" : "td", key);
-      cell.dataset.label = labelText;
-      if ((key === "tokensPer5Worst" || key === "tokensPer5Best") && plan[key] < 0) {
-        cell.setAttribute("aria-describedby", "infinity-note-table");
+    const entry = tableRows.get(plan) || createTableRow(plan);
+    updateTableRowTokens(entry, plan, animateValues);
+    const shouldOpen = inDetails.has(plan) || expandedPlans.has(plan);
+    const isOpen = entry.button.getAttribute("aria-expanded") === "true";
+    if (shouldOpen !== isOpen) setExpanded(entry, shouldOpen, false);
+    orderedNodes.push(entry.row, entry.info);
+  }
+  // Keep row elements and animate them by hand: a table row ghost must keep its column widths.
+  if (tableLightRow && !tableLightRow.isConnected) moveTableLight(null);
+  const wrap = $("table-wrap");
+  const current = [...rows.children];
+  const currentRects = new Map();
+  for (const el of current) {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) currentRects.set(el, r);
+  }
+  const oldHeight = wrap.getBoundingClientRect().height;
+  const planned = new Set(orderedNodes);
+  const pace = motionPace();
+  const motion = tableMotionEnabled && Boolean(window.BT) && pace > .01 && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = getComputedStyle(document.documentElement).getPropertyValue("--bt-ease").trim() || "cubic-bezier(.2, .7, .2, 1)";
+  const lightRow = tableLightRow;
+  if (motion) {
+    const wrapRect = wrap.getBoundingClientRect();
+    const removed = current.filter(el => !planned.has(el) && currentRects.has(el)).map(el => ({ el, rect: currentRects.get(el) }));
+    let group = [];
+    const flushGhost = () => {
+      if (!group.length) return;
+      const first = group[0];
+      const last = group[group.length - 1];
+      const ghost = document.createElement("table");
+      ghost.className = "row-ghost";
+      ghost.inert = true;
+      ghost.setAttribute("aria-hidden", "true");
+      const cols = [...first.el.children].map(c => c.getBoundingClientRect().width).filter(width => width > 0);
+      if (cols.length) {
+        const colgroup = document.createElement("colgroup");
+        for (const width of cols) {
+          const col = document.createElement("col");
+          col.style.width = width + "px";
+          colgroup.append(col);
+        }
+        ghost.append(colgroup);
       }
-      if (key === "name") {
-        cell.scope = "row";
-        cell.append(button);
-      } else if (key === "source" && /^https?:\/\//i.test(plan.source)) {
-        cell.append(sourceLink(plan));
+      const tbody = document.createElement("tbody");
+      for (const { el } of group) {
+        const clone = el.cloneNode(true);
+        for (const node of [clone, ...clone.querySelectorAll("[id]")]) node.removeAttribute("id");
+        tbody.append(clone);
+      }
+      ghost.append(tbody);
+      ghost.style.left = first.rect.left - wrapRect.left + "px";
+      ghost.style.top = first.rect.top - wrapRect.top + "px";
+      ghost.style.width = first.rect.width + "px";
+      ghost.style.height = last.rect.bottom - first.rect.top + "px";
+      wrap.append(ghost);
+      const fade = ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 168 * pace, easing: ease, fill: "forwards" });
+      fade.onfinish = () => ghost.remove();
+      group = [];
+    };
+    for (const item of removed) {
+      const prev = group[group.length - 1];
+      if (prev && Math.abs(item.rect.top - prev.rect.bottom) < 1 && Math.abs(item.rect.left - prev.rect.left) < 1 && Math.abs(item.rect.width - prev.rect.width) < 1) {
+        group.push(item);
       } else {
-        cell.textContent = (format ? format(plan[key]) : plan[key]) || "—";
+        flushGhost();
+        group.push(item);
       }
-      row.append(cell);
     }
-    $("rows").append(row, info);
-    if (inDetails.has(plan) || expandedPlans.has(plan)) {
-      setExpanded(info, button, plan, true);
+    flushGhost();
+  }
+  for (const el of current) for (const animation of el.getAnimations()) animation.cancel();
+  tableWrapAnim?.cancel();
+  tableWrapAnim = null;
+  const existing = [...rows.children];
+  for (const el of existing) if (!planned.has(el)) el.remove();
+  let ref = null;
+  for (let i = orderedNodes.length - 1; i >= 0; i--) {
+    const node = orderedNodes[i];
+    if (node.parentElement !== rows || node.nextElementSibling !== ref) rows.insertBefore(node, ref);
+    ref = node;
+  }
+  if (motion) {
+    const newRects = new Map();
+    for (const node of orderedNodes) {
+      const r = node.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) newRects.set(node, r);
+    }
+    for (const node of orderedNodes) {
+      const next = newRects.get(node);
+      if (!next) continue;
+      const previous = currentRects.get(node);
+      if (previous) {
+        const dx = previous.left - next.left;
+        const dy = previous.top - next.top;
+        if (Math.hypot(dx, dy) > 1) {
+          node.animate([{ translate: `${dx}px ${dy}px` }, { translate: "none" }], { duration: 280 * pace, easing: ease });
+        }
+      } else {
+        node.animate([{ opacity: 0, translate: "0 6px" }, { opacity: 1, translate: "none" }], {
+          duration: 220 * pace, easing: ease, delay: currentRects.size ? 50 * pace : 0, fill: "backwards"
+        });
+      }
+    }
+    const newHeight = wrap.getBoundingClientRect().height;
+    if (Math.abs(newHeight - oldHeight) > 1.5) {
+      const top = wrap.getBoundingClientRect().top;
+      const footer = document.querySelector("footer");
+      const cap = Math.max(180, innerHeight - top + (footer?.getBoundingClientRect().height || 0) + 48);
+      const target = newHeight > oldHeight ? Math.min(newHeight, cap) : newHeight;
+      tableWrapAnim = wrap.animate(
+        [{ height: oldHeight + "px", overflow: "clip", boxSizing: "border-box" }, { height: target + "px", overflow: "clip", boxSizing: "border-box" }],
+        { duration: 280 * pace, easing: ease }
+      );
+      tableWrapAnim.onfinish = () => {
+        if (tableWrapAnim) tableWrapAnim = null;
+        if (lightRow && lightRow.isConnected) refreshTableLight();
+      };
     }
   }
+  if (lightRow && lightRow.isConnected) refreshTableLight();
+}
+
+let tableLightRow = null;
+
+function tableLightPosition(row) {
+  const wrap = $("table-wrap");
+  const rowRect = row.getBoundingClientRect();
+  const wrapRect = wrap.getBoundingClientRect();
+  return { y: rowRect.top - wrapRect.top + wrap.scrollTop, h: rowRect.height };
+}
+
+function refreshTableLight() {
+  const light = $("table-light");
+  if (!light || !tableLightRow || !tableLightRow.isConnected || !light.classList.contains("is-on")) return;
+  const { y, h } = tableLightPosition(tableLightRow);
+  light.style.setProperty("--y", y + "px");
+  light.style.setProperty("--h", h + "px");
+}
+
+function moveTableLight(row) {
+  const light = $("table-light");
+  const wrap = $("table-wrap");
+  if (!light || !wrap) return;
+  if (row === tableLightRow) return;
+  tableLightRow = row;
+  if (!row) {
+    light.classList.remove("is-on");
+    return;
+  }
+  const { y, h } = tableLightPosition(row);
+  const wasOn = light.classList.contains("is-on");
+  const fading = !wasOn && parseFloat(getComputedStyle(light).opacity) > .05;
+  light.style.setProperty("--y", y + "px");
+  light.style.setProperty("--h", h + "px");
+  if (!wasOn && !fading) void light.offsetHeight;
+  light.classList.add("is-on");
 }
 
 function setPairedHighlight(planId) {
-  for (const el of document.querySelectorAll(".is-paired")) el.classList.remove("is-paired");
-  if (!planId) return;
-  for (const el of document.querySelectorAll(`[data-plan-id="${planId}"]`)) {
-    el.classList.add("is-paired");
+  const bars = $("bars");
+  if (!planId) {
+    moveTableLight(null);
+    window.BT?.shine(bars);
+    return;
   }
+  const row = $("rows").querySelector(`tr[data-plan-id="${CSS.escape(planId)}"]:not(.more)`);
+  moveTableLight(row);
+  const barLink = bars.querySelector(`[data-plan-id="${CSS.escape(planId)}"]`);
+  const li = barLink?.closest("li");
+  if (li && window.BT) window.BT.shine(bars, li);
 }
 
 function bindPairedHighlight() {
   for (const container of [$("bars"), $("rows")]) {
     container.addEventListener("pointerover", event => {
+      if (event.pointerType === "touch") return;
       const target = event.target.closest("[data-plan-id]");
       if (target) setPairedHighlight(target.dataset.planId);
     });
     container.addEventListener("pointerout", event => {
+      if (event.pointerType === "touch") return;
       const target = event.target.closest("[data-plan-id]");
-      if (target && !target.contains(event.relatedTarget)) setPairedHighlight(null);
+      if (!target) return;
+      const next = event.relatedTarget?.closest?.("[data-plan-id]");
+      if (!next) setPairedHighlight(null);
     });
     container.addEventListener("focusin", event => {
+      if (!event.target.matches(":focus-visible")) return;
       const target = event.target.closest("[data-plan-id]");
       if (target) setPairedHighlight(target.dataset.planId);
     });
     container.addEventListener("focusout", event => {
       const target = event.target.closest("[data-plan-id]");
-      if (target && !target.contains(event.relatedTarget)) setPairedHighlight(null);
+      if (!target) return;
+      const next = event.relatedTarget?.closest?.("[data-plan-id]");
+      if (!next) setPairedHighlight(null);
     });
   }
+  const wrap = $("table-wrap");
+  if (wrap && "ResizeObserver" in window) new ResizeObserver(refreshTableLight).observe(wrap);
+  window.addEventListener("resize", refreshTableLight);
 }
 
-function openMethodology(focusSummary = true) {
-  $("methodology").open = true;
+function openMethodology(focusSummary = true, animate = true) {
+  setFoldOpen($("methodology"), true, animate);
   $("methodology").scrollIntoView({ block: "start" });
   if (focusSummary) $("methodology-summary").focus();
 }
 
-function handleHash(hash) {
+function handleHash(hash, animate = true) {
   const target = (hash || "").replace(/^#/, "");
   if (!target) return;
   if (target === "providers") {
-    $("providers").open = true;
+    setFoldOpen($("providers"), true, animate);
     $("providers").scrollIntoView({ block: "start" });
     $("providers-summary").focus();
     return;
   }
   if (target === "methodology") {
-    openMethodology(true);
+    openMethodology(true, animate);
     return;
   }
   if (target === "plans") {
-    setPlansOpen(true);
+    setPlansOpen(true, animate);
     $("plans").scrollIntoView({ block: "start" });
     $("plans-toggle").focus();
     return;
@@ -700,7 +1098,7 @@ function saveHomeState() {
         mix: tokenMix,
         filters: [...activeFilters],
         tableSort: { ...tableSort },
-        providersOpen: $("providers").open,
+        providersOpen: $("providers").classList.contains("fold-open"),
         openProvider,
         chartOpen: [...chartOpen].map(p => plans.indexOf(p)),
         plansOpen,
@@ -723,10 +1121,10 @@ function restoreHomeState() {
   }
   $("search").value = state.search || "";
   if (state.providersOpen) {
-    $("providers").open = true;
-    if (state.openProvider) openProviderGroup(state.openProvider);
+    setFoldOpen($("providers"), true, false);
+    if (state.openProvider) openProviderGroup(state.openProvider, false);
   }
-  setPlansOpen(Boolean(state.plansOpen || $("search").value.trim()));
+  setPlansOpen(Boolean(state.plansOpen || $("search").value.trim()), false);
   drawChart();
   drawTable();
   if (typeof state.scrollY === "number") {
@@ -749,6 +1147,9 @@ function drawWaves() {
 }
 
 async function init() {
+  const rootStyle = document.documentElement.style;
+  rootStyle.setProperty("--bt-pace", "0.001");
+  await motionReady;
   drawWaves();
   try {
     const response = await fetch("data.json", { cache: "no-store" });
@@ -765,13 +1166,13 @@ async function init() {
       if (event.key !== "Escape") return;
       if (openProvider) closeProviderGroup(true);
       else {
-        $("providers").open = false;
+        setFoldOpen($("providers"), false, true);
         $("providers-summary").focus();
       }
     });
     initChartControls();
     initTracking();
-    $("ranking").addEventListener("change", () => drawChart(true));
+    $("ranking").addEventListener("change", () => drawChart());
     for (const link of document.querySelectorAll('a[href="#providers"]')) {
       link.addEventListener("click", () => handleHash("#providers"));
     }
@@ -789,7 +1190,17 @@ async function init() {
     bindPairedHighlight();
     // Restore disclosures before the first unit redraw creates the chart rows.
     for (const index of history.state?.home?.chartOpen || []) if (plans[index]) chartOpen.add(plans[index]);
-    bindUnitControls(() => {
+    bindUnitControls(animate => {
+      const notesUnit = $("notes-unit");
+      if (notesUnit) {
+        const show = multiplier !== 1;
+        if (!animate || !window.BT) notesUnit.hidden = !show;
+        else {
+          const hint = notesUnit.closest(".table-hint");
+          if (hint) window.BT.grow(hint, () => { notesUnit.hidden = !show; });
+          else notesUnit.hidden = !show;
+        }
+      }
       drawChart();
       drawTable();
     });
@@ -798,9 +1209,11 @@ async function init() {
     $("rankings").hidden = $("plans").hidden = false;
 
     const restored = restoreHomeState();
-    if (!restored && location.hash) handleHash(location.hash);
+    if (!restored && location.hash) handleHash(location.hash, false);
+    setFlows(true);
+    chartValuesReady = true;
 
-    window.addEventListener("hashchange", () => handleHash(location.hash));
+    window.addEventListener("hashchange", () => handleHash(location.hash, true));
     window.addEventListener("pagehide", saveHomeState);
     document.addEventListener("click", event => {
       const a = event.target.closest("a[href]");
@@ -814,6 +1227,9 @@ async function init() {
     $("error").textContent = location.protocol === "file:"
       ? "Open the site through a local static server so the browser can load data.json."
       : "We couldn’t load these plans. Reload the page to try again.";
+  } finally {
+    void document.body.offsetHeight;
+    rootStyle.removeProperty("--bt-pace");
   }
 }
 

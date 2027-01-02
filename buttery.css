@@ -1,0 +1,151 @@
+/* Buttery 4. Made by add.mjs, don't edit. c5adc0506660 */
+/* Buttery, the movement. Add it to the page once, before your own styles.
+   It has no colours and almost no sizes, so it goes with any design. Don't edit this file: set the variables in your own styles.
+   From the Buttery skill, https://buttery.jeddah.dev (MIT) */
+
+:root {
+  --bt-ease: cubic-bezier(.2, .7, .2, 1);       /* everything that moves: starts at once, lands softly */
+  --bt-turn: cubic-bezier(.3, 1.35, .55, 1);    /* arrows, switches, hearts: a little too far, then back */
+  --bt-follow: cubic-bezier(.22, 1, .36, 1);    /* what follows the pointer: nearly there at once, then it settles */
+  --bt-pace: 1;                                 /* 1 is as designed, .8 is brisker, 5 is slow motion */
+}
+@media (prefers-reduced-motion: reduce) { :root { --bt-pace: .001 !important; } }
+[hidden]:not([hidden='until-found']) { display: none !important; }      /* otherwise "li { display: flex }" shows what show() and flow() have hidden */
+
+/* ---------- opens over the page: lists, menus, small panels (popover) ----------
+   Fades and slides out of its button, and goes back the same way. buttery.js puts it in place. For everything that opens over the page:
+   --bt-from is where it comes from, --bt-small how small it starts, --bt-gone how solid it still is when it is closed */
+.bt-menu { --bt-from: 0 -6px; --bt-small: .985; position: fixed; inset: auto; z-index: 1000; margin: 0; overflow: auto; overscroll-behavior: contain;
+  opacity: 0; translate: var(--bt-from); scale: var(--bt-small); transform-origin: 50% 0;
+  transition: opacity calc(.13s * var(--bt-pace)), translate calc(.18s * var(--bt-pace)) var(--bt-ease), scale calc(.18s * var(--bt-pace)) var(--bt-ease),
+    display calc(.18s * var(--bt-pace)) allow-discrete, overlay calc(.18s * var(--bt-pace)) allow-discrete; }
+.bt-menu[data-up] { --bt-from: 0 6px; transform-origin: 50% 100%; }
+.bt-menu:popover-open { opacity: 1; translate: none; scale: none; }
+.bt-menu:not(:popover-open), .bt-dialog:not([open]) { pointer-events: none; }        /* what is on its way out can't be pressed by accident */
+@starting-style { .bt-menu:popover-open { opacity: 0; translate: var(--bt-from); scale: var(--bt-small); } }
+
+/* ---------- the light: one highlight for a whole list, menu or bar. It glides after the pointer and the keyboard ----------
+   Every .bt-menu has it. For your own list or bar: data-bt="light" on the box. It is ::after of the box: give it your colour and corners there,
+   and take the hover background off the rows. The row it is on has data-active, for the colour of its words. */
+.bt-menu, [data-bt~='light'] { isolation: isolate; }
+:is(.bt-menu, [data-bt~='light'])::after { --bt-lx: inherit; --bt-ly: inherit; --bt-lw: inherit; --bt-lh: inherit; content: ''; position: absolute; z-index: -1; left: 0; top: 0; width: var(--bt-lw, 0px); height: var(--bt-lh, 0px); translate: var(--bt-lx, 0px) var(--bt-ly, 0px); border-radius: 8px; background: color-mix(in srgb, currentColor 8%, transparent); opacity: 0; pointer-events: none;
+  transition: opacity calc(.2s * var(--bt-pace)) var(--bt-follow); }
+:is(.bt-menu, [data-bt~='light'])[data-bt-lit]::after { opacity: 1; transition: translate calc(.24s * var(--bt-pace)) var(--bt-follow), width calc(.24s * var(--bt-pace)) var(--bt-follow), height calc(.24s * var(--bt-pace)) var(--bt-follow), opacity calc(.2s * var(--bt-pace)) var(--bt-follow); }
+
+/* a few words at a control: data-bt-tip="…" */
+.bt-tip { --bt-from: 0 5px; position: fixed; inset: auto; z-index: 1001; margin: 0; pointer-events: none; opacity: 0; translate: var(--bt-from);
+  transition: opacity calc(.14s * var(--bt-pace)), translate calc(.18s * var(--bt-pace)) var(--bt-ease), display calc(.18s * var(--bt-pace)) allow-discrete, overlay calc(.18s * var(--bt-pace)) allow-discrete; }
+.bt-tip[data-up] { --bt-from: 0 -5px; }
+.bt-tip:popover-open { opacity: 1; translate: none; }
+@starting-style { .bt-tip:popover-open { opacity: 0; translate: var(--bt-from); } }
+
+/* ---------- arrows that turn with what they open. .bt-turns goes on any icon of your own ---------- */
+.bt-chevron { flex: none; display: inline-block; width: 16px; height: 16px; background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; }
+.bt-chevron, .bt-turns { transition: rotate calc(.26s * var(--bt-pace)) var(--bt-turn); }
+:is([aria-expanded='true'], details[open] > summary) > :is(.bt-chevron, .bt-turns) { rotate: 180deg; }
+
+/* ---------- one of a few: a marker slides to the chosen one ----------
+   For .bt-segments, .bt-tabs or your own box with data-bt="marker". The marker is ::before of the box; buttery.js only measures.
+   Until the script runs, the look gives the chosen one its own background, so nothing flashes. */
+.bt-segments, .bt-tabs, [data-bt~='marker'] { position: relative; isolation: isolate; }
+:is(.bt-segments, .bt-tabs, [data-bt~='marker']) > * { transition: color calc(.15s * var(--bt-pace)); }
+[data-bt-marker]::before { content: ''; position: absolute; z-index: -1; left: 0; top: 0; width: var(--bt-w); height: var(--bt-h); translate: var(--bt-x) var(--bt-y); pointer-events: none; }
+[data-bt-marker='moves']::before { transition: translate calc(.26s * var(--bt-pace)) var(--bt-ease), width calc(.26s * var(--bt-pace)) var(--bt-ease), height calc(.26s * var(--bt-pace)) var(--bt-ease); }
+
+/* ---------- opens and closes in its place ----------
+   <details class="bt-fold"><summary>…</summary><div>everything else in one box</div></details>. No script. */
+.bt-fold::details-content { display: grid; grid-template-rows: 0fr; transition: grid-template-rows calc(.28s * var(--bt-pace)) var(--bt-ease), content-visibility calc(.28s * var(--bt-pace)) allow-discrete, visibility calc(.28s * var(--bt-pace)); }
+.bt-fold[open]::details-content { grid-template-rows: 1fr; }
+.bt-fold > :not(summary) { min-height: 0; overflow: hidden; }
+@supports (hanging-punctuation: first) {        /* Safari drops the content at once when it closes, unless it is only made invisible */
+  .bt-fold::details-content { content-visibility: visible; visibility: hidden; } .bt-fold[open]::details-content { visibility: visible; }
+}
+/* the same for a button and a box of your own: switch data-open on the box, and aria-expanded on the button */
+.bt-fold-body { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows calc(.28s * var(--bt-pace)) var(--bt-ease), visibility 0s calc(.28s * var(--bt-pace)); }
+.bt-fold-body[data-open] { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+.bt-fold-body > * { min-height: 0; overflow: hidden; }
+
+/* ---------- windows: <dialog class="bt-dialog"> ----------
+   The dim page is the shadow of the window itself, so both come and go together. Safari and Firefox drop ::backdrop at once. */
+.bt-dialog { --bt-from: 0 10px; --bt-small: .985; --bt-gone: 0; --bt-shade: 0 0 0 200vmax var(--bt-dim, rgb(12 14 20 / .45)); position: fixed; inset: 0; z-index: 999; margin: auto; opacity: var(--bt-gone); translate: var(--bt-from); scale: var(--bt-small); box-shadow: var(--bt-shade);
+  transition: opacity calc(.2s * var(--bt-pace)), translate calc(.22s * var(--bt-pace)) var(--bt-ease), scale calc(.22s * var(--bt-pace)) var(--bt-ease), box-shadow calc(.28s * var(--bt-pace)),
+    display calc(.28s * var(--bt-pace)) allow-discrete, overlay calc(.28s * var(--bt-pace)) allow-discrete; }
+.bt-dialog::backdrop { background: none; }
+.bt-dialog[open] { opacity: 1; translate: none; scale: none; }
+@starting-style { .bt-dialog[open] { opacity: var(--bt-gone); translate: var(--bt-from); scale: var(--bt-small); } }
+/* a panel that slides in from the side. It stays solid, and only the page behind it fades */
+.bt-drawer { --bt-from: 100% 0; --bt-small: 1; --bt-gone: 1; inset: 0 0 0 auto; height: 100dvh; max-height: none; margin: 0; transition-duration: calc(.28s * var(--bt-pace)); }
+.bt-drawer:dir(rtl) { --bt-from: -100% 0; inset: 0 auto 0 0; }
+.bt-drawer:not([open]) { box-shadow: 0 0 0 200vmax transparent; } @starting-style { .bt-drawer[open] { box-shadow: 0 0 0 200vmax transparent; } }
+/* on a phone, a window that comes up from the bottom edge. On a wider screen it is a normal one */
+@media (max-width: 47.5em) {
+  .bt-sheet { --bt-from: 0 100%; --bt-small: 1; --bt-gone: 1; inset: auto 0 0; width: 100%; max-width: none; margin: 0; transition-duration: calc(.28s * var(--bt-pace)); }
+  .bt-sheet:not([open]) { box-shadow: 0 0 0 200vmax transparent; } @starting-style { .bt-sheet[open] { box-shadow: 0 0 0 200vmax transparent; } }
+}
+html:has(.bt-dialog[open]) { overflow: hidden; } html { scrollbar-gutter: stable; }       /* the page doesn't move sideways when its scroll bar goes */
+
+/* ---------- messages: toast() ---------- */
+.bt-toasts { position: fixed; inset: auto 0 calc(24px + env(safe-area-inset-bottom)); z-index: 1002; width: auto; margin: 0; padding: 0 16px; border: 0; background: none; color: inherit; overflow: visible; pointer-events: none; }
+.bt-toasts:popover-open { display: grid; justify-items: center; }
+.bt-toast { grid-area: 1 / 1; align-self: end; pointer-events: auto; transition: opacity calc(.2s * var(--bt-pace)), translate calc(.25s * var(--bt-pace)) var(--bt-ease); }
+@starting-style { .bt-toast { opacity: 0; translate: 0 14px; } }
+.bt-toast[data-out] { opacity: 0; translate: 0 8px; pointer-events: none; }
+
+/* ---------- two words in one place ----------
+   <span class="bt-two"><span>Copy</span><span>Copied</span></span> inside a button. The button is always as wide as the longer word.
+   The second one shows while the button is aria-pressed="true", aria-expanded="true" or data-done */
+.bt-two { display: inline-grid; justify-items: center; }
+.bt-two > * { grid-area: 1 / 1; transition: opacity calc(.16s * var(--bt-pace)), translate calc(.2s * var(--bt-pace)) var(--bt-ease), rotate calc(.35s * var(--bt-pace)) var(--bt-ease), scale calc(.35s * var(--bt-pace)) var(--bt-ease), visibility calc(.2s * var(--bt-pace)); }
+.bt-two > :last-child, :is([aria-pressed='true'], [aria-expanded='true'], [data-done]) > .bt-two > :first-child { opacity: 0; visibility: hidden; }
+.bt-two > :last-child { translate: 0 5px; }
+:is([aria-pressed='true'], [aria-expanded='true'], [data-done]) > .bt-two > :first-child { translate: 0 -5px; }
+:is([aria-pressed='true'], [aria-expanded='true'], [data-done]) > .bt-two > :last-child { opacity: 1; visibility: visible; translate: none; }
+/* two icons: they turn into each other, like the sun and the moon */
+.bt-two.bt-icons > * { translate: none !important; }
+.bt-two.bt-icons > :last-child, :is([aria-pressed='true'], [aria-expanded='true'], [data-done]) > .bt-two.bt-icons > :first-child { rotate: -70deg; scale: .6; }
+:is([aria-pressed='true'], [aria-expanded='true'], [data-done]) > .bt-two.bt-icons > :last-child { rotate: none; scale: none; }
+
+/* ---------- a press goes down by 1px, a hover only changes colour ---------- */
+.bt-press { transition: background-color calc(.15s * var(--bt-pace)), border-color calc(.15s * var(--bt-pace)), color calc(.15s * var(--bt-pace)), box-shadow calc(.15s * var(--bt-pace)), translate calc(.1s * var(--bt-pace)) var(--bt-ease); }
+.bt-press:active:not(:disabled) { translate: 0 1px; }
+/* the arrow of a row that leads somewhere */
+.bt-onward { transition: translate calc(.22s * var(--bt-pace)) var(--bt-ease); }
+@media (hover: hover) { :is(a, button):hover > .bt-onward { translate: 4px 0; } :is(a, button):hover > .bt-onward:dir(rtl) { translate: -4px 0; } }
+/* a heart or a star: fills, and jumps back when you let go */
+.bt-like svg { fill: transparent; stroke: currentColor; transition: scale calc(.3s * var(--bt-pace)) var(--bt-turn), fill calc(.18s * var(--bt-pace)); }
+.bt-like[aria-pressed='true'] svg { fill: currentColor; } .bt-like:active svg { scale: .8; }
+
+/* ---------- new content ----------
+   For frameworks that build the new part themselves. data-way="back" when it is an earlier step. Nothing moves when the page first opens:
+   buttery.js sets data-bt-live after that. In plain JavaScript use enter() and change() */
+@keyframes bt-enter { from { opacity: 0; translate: var(--bt-side, 0) var(--bt-rise, 0); } }
+[data-bt-live] .bt-enter { --bt-rise: 8px; animation: bt-enter calc(.22s * var(--bt-pace)) var(--bt-ease); }
+[data-bt-live] .bt-step { --bt-side: 20px; animation: bt-enter calc(.22s * var(--bt-pace)) var(--bt-ease); }
+[data-bt-live] .bt-step:dir(rtl), [data-bt-live] .bt-step[data-way='back'] { --bt-side: -20px; } [data-bt-live] .bt-step[data-way='back']:dir(rtl) { --bt-side: 20px; }
+/* a card with two sides: a button around .bt-flip-in with two children. Turns while aria-pressed="true" */
+.bt-flip { perspective: 1400px; } .bt-flip-in { display: grid; transform-style: preserve-3d; transition: transform calc(.5s * var(--bt-pace)) var(--bt-ease); }
+.bt-flip-in > * { grid-area: 1 / 1; -webkit-backface-visibility: hidden; backface-visibility: hidden; } .bt-flip-in > :last-child { transform: rotateX(180deg); }
+.bt-flip[aria-pressed='true'] > .bt-flip-in { transform: rotateX(-180deg); }
+
+/* ---------- how far, and please wait ---------- */
+.bt-progress { display: block; overflow: hidden; } .bt-progress > * { display: block; height: 100%; transform: scaleX(var(--bt-value, 0)); transform-origin: 0 50%; transition: transform calc(.5s * var(--bt-pace)) var(--bt-ease); }
+.bt-progress:dir(rtl) > * { transform-origin: 100% 50%; }
+@keyframes bt-breathe { to { opacity: .45; } }
+.bt-skeleton { animation: bt-breathe 1.4s ease-in-out infinite alternate; }
+[data-bt-busy] { animation: bt-breathe .8s ease-in-out infinite alternate; cursor: progress; }
+[data-bt~='old'] { transition: opacity .2s; } [data-bt~='old'][aria-busy='true'] { opacity: .6; transition-delay: .15s; }   /* old results stay while new ones load. A quick answer never dims them */
+
+/* ---------- a list that scrolls fades at an edge while there is more that way ---------- */
+@property --bt-more-up { syntax: '<length>'; inherits: false; initial-value: 0px; } @property --bt-more-down { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes bt-more-up { to { --bt-more-up: 40px; } } @keyframes bt-more-down { from { --bt-more-down: 40px; } }
+.bt-edges { overflow-y: auto; scrollbar-width: none; }
+@supports (animation-timeline: scroll()) { .bt-edges { mask-image: linear-gradient(transparent, #000 var(--bt-more-up), #000 calc(100% - var(--bt-more-down)), transparent); animation: bt-more-up linear both, bt-more-down linear both; animation-timeline: scroll(self), scroll(self); animation-range: 0 40px, calc(100% - 40px) 100%; } }
+
+/* ---------- light and dark: the whole page fades as one picture, and nothing fades on its own underneath: together() ---------- */
+.bt-at-once, .bt-at-once :not(.bt-lifted, .bt-lifted *), .bt-at-once ::before, .bt-at-once ::after { transition: none !important; }
+.bt-at-once::view-transition-old(root), .bt-at-once::view-transition-new(root) { animation-duration: calc(.24s * var(--bt-pace)); }
+.bt-at-once .bt-lifted { view-transition-name: bt-lifted; }                               /* the button that was pressed stays live, so its icon still turns */
+::view-transition-group(bt-lifted) { animation: none; z-index: 1; } ::view-transition-old(bt-lifted) { display: none; } ::view-transition-new(bt-lifted) { animation: none; }
+
+@media (prefers-reduced-motion: reduce) { .bt-skeleton, [data-bt-busy] { animation: none; } }
